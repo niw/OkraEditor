@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "E05CFFF1-47BA-4989-B0A0-6F0D35F2BD60",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:OkraEditor.xcodeproj",
+        "identifier" : "54EED2AA3019115900E36039",
+        "name" : "OkraEditorTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:OkraEditorSupport",
+        "identifier" : "OkraEditorSupportTests",
+        "name" : "OkraEditorSupportTests"
+      }
+    }
+  ],
+  "version" : 1
+}

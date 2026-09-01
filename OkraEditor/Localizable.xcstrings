@@ -1,0 +1,108 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · %@" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld bytes" : {
+
+    },
+    "%lld matches" : {
+
+    },
+    "1 byte" : {
+
+    },
+    "1 match" : {
+
+    },
+    "Add Bookmark" : {
+
+    },
+    "Address" : {
+
+    },
+    "Back" : {
+
+    },
+    "Bookmarks" : {
+
+    },
+    "Byte order" : {
+
+    },
+    "Characters" : {
+
+    },
+    "Column shows" : {
+
+    },
+    "Find" : {
+
+    },
+    "Forward" : {
+
+    },
+    "Hexadecimal" : {
+
+    },
+    "Ignore case" : {
+
+    },
+    "Insert" : {
+
+    },
+    "No Bookmarks" : {
+
+    },
+    "Not Found" : {
+
+    },
+    "Options" : {
+
+    },
+    "Position" : {
+
+    },
+    "Radix" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Search" : {
+
+    },
+    "Searching…" : {
+
+    },
+    "Select bytes, then add them here to come back to later." : {
+
+    },
+    "Text" : {
+
+    },
+    "Toggle Inspector" : {
+
+    },
+    "Toggle Sidebar" : {
+
+    },
+    "Type an even number of hexadecimal digits." : {
+
+    },
+    "Values" : {
+
+    },
+    "View" : {
+
+    },
+    "Within selection" : {
+
+    }
+  },
+  "version" : "1.3"
+}

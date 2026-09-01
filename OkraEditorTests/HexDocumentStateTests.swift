@@ -1,0 +1,312 @@
+//
+//  HexDocumentStateTests.swift
+//  OkraEditorTests
+//
+//  Created by Yoshimasa Niwa on 7/26/26.
+//
+
+import AppKit
+import Foundation
+import OkraEditorSupport
+import Testing
+@testable
+import OkraEditor
+
+@MainActor
+private func stateWithBytes(_ bytes: [UInt8]) -> HexDocumentState {
+    let state = HexDocumentState()
+    state.replaceBytes(in: 0 ..< 0, with: Data(bytes), undoManager: nil)
+    return state
+}
+
+@Test
+@MainActor
+func `reads the bytes through the state`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43])
+
+    #expect(state.byteCount == 3)
+    #expect(state.bytes(in: 1 ..< 3) == Data([0x42, 0x43]))
+    #expect(state.addedByteRanges(in: 0 ..< 3) == [0 ..< 3])
+}
+
+@Test
+@MainActor
+func `the readings follow an edit that leaves the caret where it is`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43])
+    state.selection = ByteSelection(caretAt: 1)
+
+    #expect(state.bytesAtCaret == Data([0x42, 0x43]))
+
+    state.replaceBytes(in: 1 ..< 2, with: Data([0x5A]), undoManager: nil)
+
+    #expect(state.selection == ByteSelection(caretAt: 1))
+    #expect(state.bytesAtCaret == Data([0x5A, 0x43]))
+    #expect(state.bytesBeforeCaret == Data([0x41]))
+    #expect(state.selectedByteCount == 1)
+}
+
+@Test
+@MainActor
+func `the readings follow an edit that shortens the document`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43, 0x44])
+    state.selection = ByteSelection(caretAt: 1)
+
+    state.replaceBytes(in: 2 ..< 4, with: Data(), undoManager: nil)
+
+    #expect(state.byteCount == 2)
+    #expect(state.bytesAtCaret == Data([0x42]))
+}
+
+@Test
+@MainActor
+func `undoing an edit goes back through the state`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43])
+    state.selection = ByteSelection(caretAt: 1)
+    let undoManager = UndoManager()
+    undoManager.groupsByEvent = false
+
+    undoManager.beginUndoGrouping()
+    state.replaceBytes(in: 1 ..< 2, with: Data([0x5A]), undoManager: undoManager)
+    undoManager.endUndoGrouping()
+    #expect(state.bytesAtCaret == Data([0x5A, 0x43]))
+
+    undoManager.undo()
+    #expect(state.bytes(in: 0 ..< 3) == Data([0x41, 0x42, 0x43]))
+    #expect(state.bytesAtCaret == Data([0x42, 0x43]))
+
+    undoManager.redo()
+    #expect(state.bytes(in: 0 ..< 3) == Data([0x41, 0x5A, 0x43]))
+    #expect(state.bytesAtCaret == Data([0x5A, 0x43]))
+}
+
+@Test
+@MainActor
+func `an address keeps the caret within the document`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43])
+
+    state.caretByteOffset = 2
+    #expect(state.caretByteOffset == 2)
+
+    state.caretByteOffset = 99
+    #expect(state.caretByteOffset == 2)
+
+    state.caretByteOffset = -1
+    #expect(state.caretByteOffset == 0)
+}
+
+@Test
+@MainActor
+func `the view and the state have one selection between them`() {
+    let state = stateWithBytes(Array(0 ..< 16).map { UInt8($0) })
+    let hexView = HexView(provider: state)
+
+    hexView.moveHead(to: 3, extending: false)
+    #expect(state.selection == ByteSelection(caretAt: 3))
+
+    state.selection = ByteSelection(caretAt: 5)
+    #expect(hexView.selection == ByteSelection(caretAt: 5))
+
+    state.select(byteRange: 2 ..< 6)
+    #expect(hexView.selection == ByteSelection(anchor: 2, head: 5))
+}
+
+// The view is watching the state rather than being reloaded by whoever edits, so it takes a
+// turn to hear. The rows it lays out say whether it heard: the frame is as tall as the document
+// has rows.
+@Test
+@MainActor
+func `the view reads again after every edit, even two at one address`() async throws {
+    let state = stateWithBytes(Array(0 ..< 32).map { UInt8($0) })
+    let hexView = HexView(provider: state)
+    let rowHeight = hexView.rowHeight
+
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(hexView.frame.height == rowHeight * 2)
+
+    state.replaceBytes(in: 0 ..< 0, with: Data(repeating: 0xAA, count: 16), undoManager: nil)
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(hexView.frame.height == rowHeight * 3)
+
+    // The same address again, so only how many times it has changed tells the two apart.
+    state.replaceBytes(in: 0 ..< 0, with: Data(repeating: 0xBB, count: 16), undoManager: nil)
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(hexView.frame.height == rowHeight * 4)
+}
+
+@Test
+@MainActor
+func `an edit that shortens the document pulls the selection back into it`() {
+    let state = stateWithBytes(Array(0 ..< 16).map { UInt8($0) })
+    let hexView = HexView(provider: state)
+    hexView.moveHead(to: 15, extending: false)
+
+    state.replaceBytes(in: 8 ..< 16, with: Data(), undoManager: nil)
+
+    #expect(state.selection == ByteSelection(caretAt: 7))
+    #expect(hexView.selection == ByteSelection(caretAt: 7))
+}
+
+@Test
+@MainActor
+func `selecting a range covers both ends`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43, 0x44])
+
+    state.select(byteRange: 1 ..< 3)
+
+    #expect(state.selection == ByteSelection(anchor: 1, head: 2))
+    #expect(state.selectedByteCount == 2)
+}
+
+private func keyEvent(_ characters: String) -> NSEvent {
+    NSEvent.keyEvent(
+        with: .keyDown,
+        location: .zero,
+        modifierFlags: [],
+        timestamp: 0,
+        windowNumber: 0,
+        context: nil,
+        characters: characters,
+        charactersIgnoringModifiers: characters,
+        isARepeat: false,
+        keyCode: 0
+    )!
+}
+
+// Typing goes to the state and comes back to the view the same way any other change does.
+@Test
+@MainActor
+func `typing a byte writes it and moves the caret on`() async throws {
+    let state = stateWithBytes([0x00, 0x00, 0x00])
+    let hexView = HexView(provider: state)
+
+    hexView.keyDown(with: keyEvent("4"))
+    #expect(state.bytes(in: 0 ..< 1) == Data([0x00]))
+
+    hexView.keyDown(with: keyEvent("1"))
+    #expect(state.bytes(in: 0 ..< 1) == Data([0x41]))
+    #expect(state.selection == ByteSelection(caretAt: 1))
+
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(hexView.selection == ByteSelection(caretAt: 1))
+}
+
+// A new document has no byte under the caret. Typing there adds one rather than replacing what
+// is not there, and a single row is as tall as any other row.
+@Test
+@MainActor
+func `typing into an empty document adds the byte`() {
+    let state = HexDocumentState()
+    let hexView = HexView(provider: state)
+
+    hexView.keyDown(with: keyEvent("4"))
+    hexView.keyDown(with: keyEvent("1"))
+
+    #expect(state.byteCount == 1)
+    #expect(state.bytes(in: 0 ..< 1) == Data([0x41]))
+}
+
+@Test
+@MainActor
+func `a row is the same height however many rows there are`() {
+    let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+    let lineHeight = ceil(font.ascender - font.descender + font.leading)
+
+    for byteCount in [0, 1, 16, 33, 256] {
+        let state = HexDocumentState()
+        if byteCount > 0 {
+            state.replaceBytes(in: 0 ..< 0, with: Data(repeating: 0x41, count: byteCount), undoManager: nil)
+        }
+        let hexView = HexView(provider: state, font: font)
+
+        for columnView in hexView.columnViews {
+            #expect(columnView.rowHeight == lineHeight, "\(byteCount) bytes")
+        }
+    }
+}
+
+// A new document starts out inserting, and stays in whichever mode it is put in.
+@Test
+@MainActor
+func `a new document types by inserting`() {
+    #expect(HexDocumentState().isInsertMode)
+}
+
+// NOTE: The view keeps the mode it is given rather than reading it, so a test drives it the way
+// the representable does.
+@Test
+@MainActor
+func `typing inserts or replaces by the mode the view was given`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43])
+    let hexView = HexView(provider: state)
+
+    hexView.isInsertMode = true
+    hexView.keyDown(with: keyEvent("4"))
+    hexView.keyDown(with: keyEvent("4"))
+    #expect(state.bytes(in: 0 ..< state.byteCount) == Data([0x44, 0x41, 0x42, 0x43]))
+
+    hexView.isInsertMode = false
+    hexView.keyDown(with: keyEvent("5"))
+    hexView.keyDown(with: keyEvent("5"))
+    #expect(state.bytes(in: 0 ..< state.byteCount) == Data([0x44, 0x55, 0x42, 0x43]))
+}
+
+// Saving makes the bytes the file's, so none of them is drawn as changed any more, and the rows
+// showing them are read again.
+//
+// Goes through the whole `NSDocument` save path, so what clears the colour here is what clears
+// it when the user saves.
+@Test
+@MainActor
+func `saving the document clears what is shown as changed`() async throws {
+    let document = HexDocument()
+    let state = document.state
+
+    state.replaceBytes(in: 0 ..< 0, with: Data([0x41, 0x42, 0x43]), undoManager: nil)
+    #expect(state.addedByteRanges(in: 0 ..< 3) == [0 ..< 3])
+    let changeCount = state.contentsChange.count
+
+    let url = URL.temporaryDirectory.appending(component: "written-\(UUID().uuidString).bin")
+    defer {
+        try? FileManager.default.removeItem(at: url)
+    }
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+        document.save(to: url, ofType: "public.data", for: .saveAsOperation) { error in
+            if let error {
+                continuation.resume(throwing: error)
+                return
+            }
+            continuation.resume()
+        }
+    }
+
+    #expect(state.addedByteRanges(in: 0 ..< 3) == [])
+    #expect(try Data(contentsOf: url) == Data([0x41, 0x42, 0x43]))
+    #expect(state.contentsChange.count > changeCount)
+}
+
+// The document is what saves, so it is what must be told not to do so on its own.
+@Test
+func `the document does not autosave`() {
+    #expect(HexDocument.autosavesInPlace == false)
+}
+
+// NOTE: The window is torn down after the document has gone, and the text system goes on asking
+// for rows while that happens, so the state has to keep answering with no document left. It also
+// must not hold the document, or no closed document would ever be freed.
+@Test
+@MainActor
+func `the state keeps its bytes after the document is gone`() {
+    var state: HexDocumentState?
+    weak var released: HexDocument?
+    do {
+        let document = HexDocument()
+        document.state.replaceBytes(in: 0 ..< 0, with: Data([0x41, 0x42, 0x43]), undoManager: nil)
+        state = document.state
+        released = document
+        #expect(released != nil)
+    }
+
+    #expect(released == nil)
+    #expect(state?.byteCount == 3)
+    #expect(state?.bytes(in: 0 ..< 3) == Data([0x41, 0x42, 0x43]))
+}

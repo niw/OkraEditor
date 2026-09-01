@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "swift-lsp@claude-plugins-official": true
+  },
+  "enabledMcpjsonServers": [
+    "xcode"
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__xcode__*"
+    ]
+  }
+}

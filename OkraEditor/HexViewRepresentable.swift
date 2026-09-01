@@ -1,0 +1,51 @@
+//
+//  HexViewRepresentable.swift
+//  OkraEditor
+//
+//  Created by Yoshimasa Niwa on 7/25/26.
+//
+
+import AppKit
+import Foundation
+import OkraEditorSupport
+import SwiftUI
+
+struct HexViewRepresentable: NSViewRepresentable {
+    @Environment(HexDocumentState.self)
+    private var state
+
+    @MainActor
+    final class Coordinator: NSObject {
+        private weak var hexView: HexView?
+
+        func observe(_ hexView: HexView) {
+            self.hexView = hexView
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = true
+
+        let hexView = HexView(provider: state)
+        scrollView.documentView = hexView
+        context.coordinator.observe(hexView)
+
+        return scrollView
+    }
+
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        guard let hexView = scrollView.documentView as? HexView else {
+            return
+        }
+
+        // Setting this reads every row again, so it only takes what it is given when it differs.
+        hexView.characterEncoding = state.characterEncoding
+        hexView.isInsertMode = state.isInsertMode
+    }
+}

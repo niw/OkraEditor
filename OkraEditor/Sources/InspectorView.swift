@@ -56,8 +56,8 @@ struct InspectorView: View {
         }
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
-        LabeledContent(label) {
+    private func row(_ title: LocalizedStringResource, _ value: String) -> some View {
+        LabeledContent(title) {
             Text(value)
                 .monospacedDigit()
                 .textSelection(.enabled)

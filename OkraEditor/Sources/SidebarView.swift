@@ -21,7 +21,7 @@ struct SidebarView: View {
             rawValue
         }
 
-        var label: LocalizedStringKey {
+        var label: LocalizedStringResource {
             switch self {
             case .search:
                 "Search"

@@ -46,7 +46,7 @@ struct SearchView: View {
             rawValue
         }
 
-        var label: LocalizedStringKey {
+        var label: LocalizedStringResource {
             switch self {
             case .hexadecimal:
                 "Hexadecimal"
@@ -61,7 +61,7 @@ struct SearchView: View {
     }
 
     // The one line under the list, or nothing when there is nothing to say there.
-    private var statusText: LocalizedStringKey? {
+    private var statusText: LocalizedStringResource? {
         if pattern != nil {
             "\(matches.count) matches"
         } else if kind == .hexadecimal, !text.isEmpty {

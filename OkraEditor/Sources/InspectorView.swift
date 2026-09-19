@@ -81,16 +81,13 @@ struct InspectorView: View {
                 }
                 .pickerStyle(.segmented)
 
-                LabeledContent("Address") {
-                    TextField("Address", text: $addressText)
-                        .labelsHidden()
-                        .monospacedDigit()
-                        .multilineTextAlignment(.trailing)
-                        .focused($isAddressFocused)
-                        .onSubmit {
-                            commitAddress()
-                        }
-                }
+                TextField("Address", text: $addressText)
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .focused($isAddressFocused)
+                    .onSubmit {
+                        commitAddress()
+                    }
 
                 row("Selection", byteCountText(state.selectedByteCount))
             }

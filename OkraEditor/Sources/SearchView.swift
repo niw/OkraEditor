@@ -28,7 +28,7 @@ struct SearchView: View {
     private var isSearching: Bool = false
 
     @State
-    private var selection: Set<Int> = []
+    private var selection: Set<Range<Int>> = []
 
     // Every place the current pattern occurs, in order. Empty while there is no pattern yet
     // or nothing matches.
@@ -176,7 +176,7 @@ struct SearchView: View {
     }
 
     private var matchList: some View {
-        List(matches.enumerated(), id: \.offset, selection: $selection) { index, match in
+        List(matches, id: \.self, selection: $selection) { match in
             HStack {
                 Text(state.addressRadix.text(of: match.lowerBound))
                     .monospacedDigit()
@@ -188,18 +188,20 @@ struct SearchView: View {
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .id(index)
         }
         .overlay {
             if matches.isEmpty, !isSearching, pattern != nil {
                 ContentUnavailableView("Not Found", systemImage: "magnifyingglass")
             }
         }
+        .onChange(of: matches) { _, newValue in
+            selection.formIntersection(newValue)
+        }
         .onChange(of: selection) { _, newValue in
-            guard let index = newValue.min(), matches.indices.contains(index) else {
+            guard let match = matches.first(where: { newValue.contains($0) }) else {
                 return
             }
-            state.select(byteRange: matches[index])
+            state.select(byteRange: match)
         }
     }
 

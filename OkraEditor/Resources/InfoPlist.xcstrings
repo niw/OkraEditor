@@ -20,10 +20,11 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : ""
+            "value" : "©︎ 2026 Yoshimasa Niwa and 1024jp"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     }
   },
   "version" : "1.3"

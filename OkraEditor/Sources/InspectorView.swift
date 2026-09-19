@@ -42,16 +42,12 @@ struct InspectorView: View {
         value.map { String($0) } ?? Self.missing
     }
 
-    private func byteCountText(_ byteCount: Int) -> String {
-        byteCount == 1 ? "1 byte" : "\(byteCount) bytes"
-    }
-
     // A control character has no glyph to show, so it reads as its code point alone.
     private func text(of scalar: Unicode.Scalar?, byteCount: Int?) -> String {
         guard let scalar, let byteCount else {
             return Self.missing
         }
-        let code = String(format: "U+%04X", scalar.value) + " · " + byteCountText(byteCount)
+        let code = String(format: "U+%04X", scalar.value) + " · " + Int64(byteCount).formatted(.byteCount(style: .binary))
         switch scalar.properties.generalCategory {
         case .control, .format, .surrogate, .privateUse, .unassigned, .lineSeparator, .paragraphSeparator:
             return code
@@ -89,7 +85,7 @@ struct InspectorView: View {
                         commitAddress()
                     }
 
-                row("Selection", byteCountText(state.selectedByteCount))
+                row("Selection", Int64(state.selectedByteCount).formatted(.byteCount(style: .binary)))
             }
             // NOTE: The field follows the caret except while it is being typed in, where
             // rewriting it would take the address out from under whoever is typing it.

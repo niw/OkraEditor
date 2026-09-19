@@ -50,7 +50,7 @@ struct SidebarView: View {
             }
         }
         .safeAreaInset(edge: .top) {
-            Picker("View", selection: $tab) {
+            Picker("Pane", selection: $tab) {
                 ForEach(Tab.allCases) { tab in
                     Label(tab.label, systemImage: tab.systemImage)
                         .tag(tab)

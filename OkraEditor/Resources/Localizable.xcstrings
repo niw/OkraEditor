@@ -46,7 +46,10 @@
     "Hexadecimal" : {
 
     },
-    "Ignore case" : {
+    "Ignore Case" : {
+
+    },
+    "In Selection" : {
 
     },
     "Insert" : {
@@ -95,9 +98,6 @@
 
     },
     "View" : {
-
-    },
-    "Within selection" : {
 
     }
   },

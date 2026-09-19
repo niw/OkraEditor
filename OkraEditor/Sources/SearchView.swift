@@ -169,9 +169,9 @@ struct SearchView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Menu {
-                    Toggle("Ignore case", isOn: $ignoresAsciiCase)
+                    Toggle("Ignore Case", isOn: $ignoresAsciiCase)
                         .disabled(kind != .text)
-                    Toggle("Within selection", isOn: $withinSelection)
+                    Toggle("In Selection", isOn: $withinSelection)
                 } label: {
                     Label("Options", systemImage: "slider.horizontal.3")
                 }

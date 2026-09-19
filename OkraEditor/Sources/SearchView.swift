@@ -199,7 +199,7 @@ struct SearchView: View {
                     select(match)
                 } label: {
                     HStack(spacing: 6) {
-                        Text("\(index + 1)")
+                        Text(index + 1, format: .number)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                             .frame(minWidth: 24, alignment: .leading)

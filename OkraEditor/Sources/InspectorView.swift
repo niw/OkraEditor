@@ -15,25 +15,6 @@ struct InspectorView: View {
     @Environment(HexDocumentState.self)
     private var state
 
-    // What is in the address field, which is only the caret's address while nobody is typing.
-    @State
-    private var addressText: String = ""
-
-    @FocusState
-    private var isAddressFocused: Bool
-
-    private var addressString: String {
-        state.addressRadix.text(of: state.caretByteOffset)
-    }
-
-    // Anything that is not an address leaves the caret alone and the field back as it was.
-    private func commitAddress() {
-        if let byteOffset = state.addressRadix.byteOffset(of: addressText) {
-            state.caretByteOffset = byteOffset
-        }
-        addressText = addressString
-    }
-
     private var values: ByteValues {
         ByteValues(bytes: state.bytesAtCaret, precededBy: state.bytesBeforeCaret, byteOrder: state.byteOrder)
     }
@@ -77,30 +58,9 @@ struct InspectorView: View {
                 }
                 .pickerStyle(.segmented)
 
-                TextField("Address", text: $addressText)
-                    .monospacedDigit()
-                    .multilineTextAlignment(.trailing)
-                    .focused($isAddressFocused)
-                    .onSubmit {
-                        commitAddress()
-                    }
+                AddressField("Address", byteOffset: $state.caretByteOffset, radix: state.addressRadix)
 
                 row("Selection", Int64(state.selectedByteCount).formatted(.byteCount(style: .binary)))
-            }
-            // NOTE: The field follows the caret except while it is being typed in, where
-            // rewriting it would take the address out from under whoever is typing it.
-            .onChange(of: state.caretByteOffset, initial: true) {
-                if !isAddressFocused {
-                    addressText = addressString
-                }
-            }
-            .onChange(of: state.addressRadix) {
-                addressText = addressString
-            }
-            .onChange(of: isAddressFocused) { _, isFocused in
-                if !isFocused {
-                    commitAddress()
-                }
             }
 
             // NOTE: Before the numbers, since this section is the one that changes what the

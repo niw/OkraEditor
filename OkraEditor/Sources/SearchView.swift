@@ -167,7 +167,7 @@ struct SearchView: View {
                 .buttonStyle(.borderless)
                 .labelsHidden()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                
+
                 Menu {
                     Toggle("Ignore case", isOn: $ignoresAsciiCase)
                         .disabled(kind != .text)

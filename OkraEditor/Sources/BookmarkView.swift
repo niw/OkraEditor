@@ -21,13 +21,6 @@ struct BookmarkView: View {
         byteRange.count == 1 ? "1 byte" : "\(byteRange.count) bytes"
     }
 
-    private var selectionText: Text {
-        let address = Text(addressText(of: state.selection.byteRange))
-            .monospacedDigit()
-        let byteCount = Text(byteCountText(of: state.selection.byteRange))
-        return Text("\(address) · \(byteCount)")
-    }
-
     private var bookmarkList: some View {
         List {
             ForEach(state.bookmarks) { bookmark in
@@ -67,27 +60,21 @@ struct BookmarkView: View {
 
     var body: some View {
         bookmarkList
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Divider()
-
-                    HStack(spacing: 6) {
-                        Button("Add Bookmark", systemImage: "plus") {
-                            state.addBookmark(byteRange: state.selection.byteRange)
-                        }
-                        .buttonStyle(.borderless)
-                        .labelStyle(.iconOnly)
-
-                        selectionText
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        Spacer()
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Button {
+                        state.addBookmark(byteRange: state.selection.byteRange)
+                    } label: {
+                        Label("Add Bookmark", systemImage: "plus")
+                            .padding(4)
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+
+                    Spacer()
                 }
-                .background(.bar)
+                .padding(6)
             }
     }
 }

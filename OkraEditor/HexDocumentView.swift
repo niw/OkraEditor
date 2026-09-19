@@ -27,7 +27,7 @@ struct HexDocumentView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
                 .toolbar {
                     ToolbarItemGroup(placement: .primaryAction) {
-                        Button("Toggle Sidebar", systemImage: "list.bullet") {
+                        Button("Toggle Sidebar", systemImage: "sidebar.leading") {
                             switch columnVisibility {
                             case .detailOnly:
                                 columnVisibility = .automatic

@@ -49,22 +49,20 @@ struct SidebarView: View {
                 BookmarkView()
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            VStack(spacing: 0) {
-                Picker("View", selection: $tab) {
-                    ForEach(Tab.allCases) { tab in
-                        Label(tab.label, systemImage: tab.systemImage)
-                            .tag(tab)
-                    }
+        .safeAreaInset(edge: .top) {
+            Picker("View", selection: $tab) {
+                ForEach(Tab.allCases) { tab in
+                    Label(tab.label, systemImage: tab.systemImage)
+                        .tag(tab)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-
-                Divider()
             }
-            .background(.bar)
+            .labelStyle(.iconOnly)
+            .pickerStyle(.tabs)
+            .controlSize(.large)
+            .buttonSizing(.flexible)
+            .frame(maxWidth: .infinity)
+            .labelsHidden()
+            .padding(.horizontal, 10)
         }
     }
 }

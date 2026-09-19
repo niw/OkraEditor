@@ -157,25 +157,17 @@ struct SearchView: View {
     // The pattern and the choices about it, which stay put while the matches below scroll.
     private var field: some View {
         VStack(spacing: 6) {
-            Picker("Find", selection: $kind) {
-                ForEach(PatternKind.allCases) { kind in
-                    Text(kind.label).tag(kind)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            HStack(spacing: 6) {
-                TextField(kind.label, text: $text)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit {
-                        searchTask?.cancel()
-                        Task {
-                            await search()
-                        }
+            HStack {
+                Picker("Find", selection: $kind) {
+                    ForEach(PatternKind.allCases) { kind in
+                        Text(kind.label).tag(kind)
                     }
-
+                }
+                .pickerStyle(.menu)
+                .buttonStyle(.borderless)
+                .labelsHidden()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                
                 Menu {
                     Toggle("Ignore case", isOn: $ignoresAsciiCase)
                         .disabled(kind != .text)
@@ -187,6 +179,17 @@ struct SearchView: View {
                 .menuIndicator(.hidden)
                 .labelStyle(.iconOnly)
                 .fixedSize()
+            }
+
+            HStack(spacing: 6) {
+                TextField(kind.label, text: $text)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit {
+                        searchTask?.cancel()
+                        Task {
+                            await search()
+                        }
+                    }
             }
         }
         .padding(.horizontal, 10)
@@ -253,7 +256,6 @@ struct SearchView: View {
 
                     Divider()
                 }
-                .background(.bar)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if isSearching || statusText != nil {
@@ -262,7 +264,6 @@ struct SearchView: View {
 
                         status
                     }
-                    .background(.bar)
                 }
             }
             .onChange(of: text) { _, _ in

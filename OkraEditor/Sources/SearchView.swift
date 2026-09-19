@@ -26,6 +26,9 @@ struct SearchView: View {
 
     @State
     private var isSearching: Bool = false
+    
+    @State
+    private var selection: Set<Int> = []
 
     // Every place the current pattern occurs, in order. Empty while there is no pattern yet
     // or nothing matches.
@@ -57,20 +60,15 @@ struct SearchView: View {
         pattern(of: text, kind: kind)
     }
 
-    // Says why the list is empty rather than leaving it to be guessed.
-    private var hint: LocalizedStringKey? {
-        if pattern == nil, !text.isEmpty {
-            return kind == .hexadecimal ? "Type an even number of hexadecimal digits." : nil
-        }
-        return nil
-    }
-
     // The one line under the list, or nothing when there is nothing to say there.
     private var statusText: LocalizedStringKey? {
-        if let hint {
-            return hint
+        if pattern != nil {
+            "\(matches.count) matches"
+        } else if kind == .hexadecimal, !text.isEmpty {
+            "Type an even number of hexadecimal digits."
+        } else {
+            nil
         }
-        return pattern != nil ? "\(matches.count) matches" : nil
     }
 
     // The bytes to look for, or nil when what has been typed is not a pattern yet.
@@ -132,14 +130,6 @@ struct SearchView: View {
         matches = found
     }
 
-    private func select(_ match: Range<Int>) {
-        state.select(byteRange: match)
-    }
-
-    private func addressText(of match: Range<Int>) -> String {
-        state.addressRadix.text(of: match.lowerBound)
-    }
-
     // The bytes that matched, so a row can be told from the others at a glance. Only the first
     // few, so that a long pattern cannot make the row wider than the sidebar.
     private func byteText(of match: Range<Int>) -> String {
@@ -151,8 +141,8 @@ struct SearchView: View {
     }
 
     // The pattern and the choices about it, which stay put while the matches below scroll.
-    private var field: some View {
-        VStack(spacing: 6) {
+    private var fieldView: some View {
+        VStack {
             HStack {
                 Picker("Find", selection: $kind) {
                     ForEach(PatternKind.allCases) { kind in
@@ -160,120 +150,95 @@ struct SearchView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .buttonStyle(.borderless)
                 .labelsHidden()
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Menu {
+                Menu("Options", systemImage: "slider.horizontal.3") {
                     Toggle("Ignore Case", isOn: $ignoresAsciiCase)
                         .disabled(kind != .text)
                     Toggle("In Selection", isOn: $withinSelection)
-                } label: {
-                    Label("Options", systemImage: "slider.horizontal.3")
                 }
-                .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .labelStyle(.iconOnly)
-                .fixedSize()
             }
+            .buttonStyle(.borderless)
 
-            HStack(spacing: 6) {
-                TextField(kind.label, text: $text)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit {
-                        searchTask?.cancel()
-                        Task {
-                            await search()
-                        }
+            TextField(kind.label, text: $text)
+                .onSubmit {
+                    searchTask?.cancel()
+                    Task {
+                        await search()
                     }
-            }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-    }
-
-    private var matchList: some View {
-        List {
-            ForEach(Array(matches.enumerated()), id: \.offset) { index, match in
-                Button {
-                    select(match)
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(index + 1, format: .number)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                            .frame(minWidth: 24, alignment: .leading)
-                        Text(addressText(of: match))
-                            .monospacedDigit()
-                            .layoutPriority(1)
-                        Text(byteText(of: match))
-                            .monospaced()
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+        }
+    }
+    
+    private var matchList: some View {
+        List(matches.enumerated(), id: \.offset, selection: $selection) { index, match in
+            HStack {
+                Text(state.addressRadix.text(of: match.lowerBound))
+                    .monospacedDigit()
+                    .layoutPriority(1)
+                Text(byteText(of: match))
+                    .monospaced()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            .id(index)
         }
         .overlay {
             if matches.isEmpty, !isSearching, pattern != nil {
                 ContentUnavailableView("Not Found", systemImage: "magnifyingglass")
             }
         }
+        .onChange(of: selection) { _, newValue in
+            guard let index = newValue.min(), matches.indices.contains(index) else {
+                return
+            }
+            state.select(byteRange: matches[index])
+        }
     }
 
     // What the list cannot say on its own, in the one line under it.
-    private var status: some View {
-        HStack(spacing: 6) {
+    private var statusView: some View {
+        HStack {
             if isSearching {
                 ProgressView()
-                    .controlSize(.small)
                 Text("Searching…")
             } else if let statusText {
                 Text(statusText)
                     .monospacedDigit()
             }
-            Spacer()
         }
-        .font(.caption)
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .controlSize(.small)
     }
 
     var body: some View {
         matchList
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
-                    field
-
+                    fieldView
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                    
+                    if isSearching || statusText != nil {
+                        Divider()
+                        statusView
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                    }
+                    
                     Divider()
                 }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if isSearching || statusText != nil {
-                    VStack(spacing: 0) {
-                        Divider()
-
-                        status
-                    }
-                }
-            }
-            .onChange(of: text) { _, _ in
-                scheduleSearch()
-            }
-            .onChange(of: kind) {
-                scheduleSearch()
-            }
-            .onChange(of: ignoresAsciiCase) {
-                scheduleSearch()
-            }
-            .onChange(of: withinSelection) {
-                scheduleSearch()
-            }
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            .onChange(of: text, scheduleSearch)
+            .onChange(of: kind, scheduleSearch)
+            .onChange(of: ignoresAsciiCase, scheduleSearch)
+            .onChange(of: withinSelection, scheduleSearch)
     }
 }
 

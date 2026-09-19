@@ -26,13 +26,12 @@ struct HexDocumentView: View {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
                 .toolbar {
-                    ToolbarItemGroup(placement: .primaryAction) {
+                    ToolbarSpacer(.flexible)
+                    ToolbarItemGroup {
                         Button("Sidebar", systemImage: "sidebar.leading") {
-                            switch columnVisibility {
-                            case .detailOnly:
-                                columnVisibility = .automatic
-                            default:
-                                columnVisibility = .detailOnly
+                            columnVisibility = switch columnVisibility {
+                            case .detailOnly: .automatic
+                            default: .detailOnly
                             }
                         }
                     }
@@ -42,19 +41,17 @@ struct HexDocumentView: View {
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         ControlGroup {
-                            Button("Back", systemImage: "chevron.left") {
+                            Button("Back", systemImage: "chevron.backward") {
                             }
 
-                            Button("Forward", systemImage: "chevron.right") {
+                            Button("Forward", systemImage: "chevron.forward") {
                             }
                         }
                         .controlGroupStyle(.navigation)
                     }
 
                     ToolbarItem(placement: .primaryAction) {
-                        Toggle(isOn: $state.isInsertMode) {
-                            Label("Insert", systemImage: "text.insert")
-                        }
+                        Toggle("Insert", systemImage: "text.insert", isOn: $state.isInsertMode)
                     }
                 }
         }

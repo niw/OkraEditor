@@ -22,11 +22,8 @@ final class HexDocumentWindowController: NSWindowController {
 
         let controller = NSHostingController(
             rootView: HexDocumentView()
-                .frame(minWidth: 400, minHeight: 300)
                 .environment(state)
         )
-        controller.sizingOptions = [.minSize]
-        controller.sceneBridgingOptions = [.all]
 
         let window = NSWindow(contentViewController: controller)
         window.styleMask.insert(.fullSizeContentView)

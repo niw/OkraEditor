@@ -5,23 +5,23 @@
 //  Created by 1024jp on 9/19/26.
 //
 
-import SwiftUI
 import OkraEditorSupport
+import SwiftUI
 
 struct AddressField: View {
     var title: LocalizedStringResource
-    
+
     @Binding
     var byteOffset: Int
     var radix: AddressRadix
-    
+
     // What is in the address field, which is only the caret's address while nobody is typing.
     @State
     private var addressText: String = ""
-    
+
     @FocusState
     private var isAddressFocused: Bool
-    
+
     /// Creates a field for editing a byte offset in the given radix.
     ///
     /// - Parameters:
@@ -29,16 +29,16 @@ struct AddressField: View {
     ///   - byteOffset: The byte offset to display and edit.
     ///   - radix: The radix used to format and parse the address.
     init(_ titleResource: LocalizedStringResource, byteOffset: Binding<Int>, radix: AddressRadix) {
-        self.title = titleResource
-        self._byteOffset = byteOffset
+        title = titleResource
+        _byteOffset = byteOffset
         self.radix = radix
     }
-    
+
     /// The caret's address formatted in the selected radix.
     private var addressString: String {
         radix.text(of: byteOffset)
     }
-    
+
     /// Moves the caret to a valid address and restores the field to the resulting address.
     private func commitAddress() {
         if let byteOffset = radix.byteOffset(of: addressText) {
@@ -46,7 +46,7 @@ struct AddressField: View {
         }
         addressText = addressString
     }
-    
+
     var body: some View {
         TextField(title, text: $addressText)
             .monospacedDigit()

@@ -153,7 +153,7 @@ struct SearchView: View {
                 .labelsHidden()
 
                 Spacer()
-                
+
                 Menu("Options", systemImage: "slider.horizontal.3") {
                     Toggle("Ignore Case", systemImage: "textformat", isOn: $ignoresAsciiCase)
                         .disabled(kind != .text)

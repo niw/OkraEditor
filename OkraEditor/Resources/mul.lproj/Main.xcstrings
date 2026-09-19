@@ -13,18 +13,6 @@
         }
       }
     },
-    "1tx-W0-xDw.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Lower\"; ObjectID = \"1tx-W0-xDw\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Lower"
-          }
-        }
-      }
-    },
     "1UK-8n-QPP.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Customize Toolbar…\"; ObjectID = \"1UK-8n-QPP\";",
       "extractionState" : "extracted_with_value",
@@ -49,18 +37,6 @@
         }
       }
     },
-    "2h7-ER-AoG.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Raise\"; ObjectID = \"2h7-ER-AoG\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Raise"
-          }
-        }
-      }
-    },
     "2oI-Rn-ZJC.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Transformations\"; ObjectID = \"2oI-Rn-ZJC\";",
       "extractionState" : "extracted_with_value",
@@ -81,18 +57,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Spelling"
-          }
-        }
-      }
-    },
-    "3Om-Ey-2VK.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Use Default\"; ObjectID = \"3Om-Ey-2VK\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use Default"
           }
         }
       }
@@ -169,18 +133,6 @@
         }
       }
     },
-    "5Vv-lz-BsD.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Copy Style\"; ObjectID = \"5Vv-lz-BsD\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Copy Style"
-          }
-        }
-      }
-    },
     "6dh-zS-Vam.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Redo\"; ObjectID = \"6dh-zS-Vam\";",
       "extractionState" : "extracted_with_value",
@@ -189,18 +141,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Redo"
-          }
-        }
-      }
-    },
-    "8mr-sm-Yjd.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Writing Direction\"; ObjectID = \"8mr-sm-Yjd\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Writing Direction"
           }
         }
       }
@@ -229,18 +169,6 @@
         }
       }
     },
-    "46P-cB-AYj.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Tighten\"; ObjectID = \"46P-cB-AYj\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tighten"
-          }
-        }
-      }
-    },
     "78Y-hA-62v.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Correct Spelling Automatically\"; ObjectID = \"78Y-hA-62v\";",
       "extractionState" : "extracted_with_value",
@@ -249,18 +177,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Correct Spelling Automatically"
-          }
-        }
-      }
-    },
-    "agt-UL-0e3.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Use Default\"; ObjectID = \"agt-UL-0e3\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use Default"
           }
         }
       }
@@ -289,18 +205,6 @@
         }
       }
     },
-    "aXa-aM-Jaq.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Font\"; ObjectID = \"aXa-aM-Jaq\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Font"
-          }
-        }
-      }
-    },
     "AYu-sK-qS6.title" : {
       "comment" : "Class = \"NSMenu\"; title = \"Main Menu\"; ObjectID = \"AYu-sK-qS6\";",
       "extractionState" : "extracted_with_value",
@@ -309,30 +213,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Main Menu"
-          }
-        }
-      }
-    },
-    "BgM-ve-c93.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"\\tLeft to Right\"; ObjectID = \"BgM-ve-c93\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "\tLeft to Right"
-          }
-        }
-      }
-    },
-    "bgn-CT-cEk.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Show Colors\"; ObjectID = \"bgn-CT-cEk\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Show Colors"
           }
         }
       }
@@ -350,13 +230,13 @@
       }
     },
     "BOF-NM-1cW.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Preferences…\"; ObjectID = \"BOF-NM-1cW\";",
+      "comment" : "Class = \"NSMenuItem\"; title = \"Settings…\"; ObjectID = \"BOF-NM-1cW\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Preferences…"
+            "value" : "Settings…"
           }
         }
       }
@@ -397,30 +277,6 @@
         }
       }
     },
-    "cDB-IK-hbR.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Use None\"; ObjectID = \"cDB-IK-hbR\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use None"
-          }
-        }
-      }
-    },
-    "cqv-fj-IhA.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Selection\"; ObjectID = \"cqv-fj-IhA\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Selection"
-          }
-        }
-      }
-    },
     "cwL-P1-jid.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Smart Links\"; ObjectID = \"cwL-P1-jid\";",
       "extractionState" : "extracted_with_value",
@@ -429,18 +285,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Smart Links"
-          }
-        }
-      }
-    },
-    "d9c-me-L2H.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Text\"; ObjectID = \"d9c-me-L2H\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Text"
           }
         }
       }
@@ -517,18 +361,6 @@
         }
       }
     },
-    "Fal-I4-PZk.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Text\"; ObjectID = \"Fal-I4-PZk\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Text"
-          }
-        }
-      }
-    },
     "FeM-D8-WVr.title" : {
       "comment" : "Class = \"NSMenu\"; title = \"Substitutions\"; ObjectID = \"FeM-D8-WVr\";",
       "extractionState" : "extracted_with_value",
@@ -553,54 +385,6 @@
         }
       }
     },
-    "GB9-OM-e27.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Bold\"; ObjectID = \"GB9-OM-e27\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Bold"
-          }
-        }
-      }
-    },
-    "GEO-Iw-cKr.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Format\"; ObjectID = \"GEO-Iw-cKr\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Format"
-          }
-        }
-      }
-    },
-    "Gi5-1S-RQB.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Font\"; ObjectID = \"Gi5-1S-RQB\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Font"
-          }
-        }
-      }
-    },
-    "GUa-eO-cwY.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Use Default\"; ObjectID = \"GUa-eO-cwY\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use Default"
-          }
-        }
-      }
-    },
     "gVA-U4-sdL.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Paste\"; ObjectID = \"gVA-U4-sdL\";",
       "extractionState" : "extracted_with_value",
@@ -609,18 +393,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Paste"
-          }
-        }
-      }
-    },
-    "H1b-Si-o9J.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Writing Direction\"; ObjectID = \"H1b-Si-o9J\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Writing Direction"
           }
         }
       }
@@ -709,30 +481,6 @@
         }
       }
     },
-    "I0S-gh-46l.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Subscript\"; ObjectID = \"I0S-gh-46l\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Subscript"
-          }
-        }
-      }
-    },
-    "i1d-Er-qST.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Smaller\"; ObjectID = \"i1d-Er-qST\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Smaller"
-          }
-        }
-      }
-    },
     "IAo-SY-fd9.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Open…\"; ObjectID = \"IAo-SY-fd9\";",
       "extractionState" : "extracted_with_value",
@@ -741,78 +489,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Open…"
-          }
-        }
-      }
-    },
-    "ijk-EB-dga.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Baseline\"; ObjectID = \"ijk-EB-dga\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Baseline"
-          }
-        }
-      }
-    },
-    "J5U-5w-g23.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Justify\"; ObjectID = \"J5U-5w-g23\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Justify"
-          }
-        }
-      }
-    },
-    "J7y-lM-qPV.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Use None\"; ObjectID = \"J7y-lM-qPV\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use None"
-          }
-        }
-      }
-    },
-    "jBQ-r6-VK2.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Kern\"; ObjectID = \"jBQ-r6-VK2\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Kern"
-          }
-        }
-      }
-    },
-    "jFq-tB-4Kx.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"\\tRight to Left\"; ObjectID = \"jFq-tB-4Kx\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "\tRight to Left"
-          }
-        }
-      }
-    },
-    "jxT-CU-nIS.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Format\"; ObjectID = \"jxT-CU-nIS\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Format"
           }
         }
       }
@@ -853,18 +529,6 @@
         }
       }
     },
-    "Lbh-J2-qVU.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"\\tLeft to Right\"; ObjectID = \"Lbh-J2-qVU\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "\tLeft to Right"
-          }
-        }
-      }
-    },
     "LE2-aR-0XJ.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Bring All to Front\"; ObjectID = \"LE2-aR-0XJ\";",
       "extractionState" : "extracted_with_value",
@@ -873,18 +537,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Bring All to Front"
-          }
-        }
-      }
-    },
-    "LVM-kO-fVI.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Paste Ruler\"; ObjectID = \"LVM-kO-fVI\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Paste Ruler"
           }
         }
       }
@@ -901,18 +553,6 @@
         }
       }
     },
-    "MkV-Pr-PK5.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Copy Ruler\"; ObjectID = \"MkV-Pr-PK5\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Copy Ruler"
-          }
-        }
-      }
-    },
     "NMo-om-nkz.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Services\"; ObjectID = \"NMo-om-nkz\";",
       "extractionState" : "extracted_with_value",
@@ -925,42 +565,6 @@
         }
       }
     },
-    "Nop-cj-93Q.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"\\tDefault\"; ObjectID = \"Nop-cj-93Q\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "\tDefault"
-          }
-        }
-      }
-    },
-    "o6e-r0-MWq.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Ligatures\"; ObjectID = \"o6e-r0-MWq\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ligatures"
-          }
-        }
-      }
-    },
-    "OaQ-X3-Vso.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Baseline\"; ObjectID = \"OaQ-X3-Vso\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Baseline"
-          }
-        }
-      }
-    },
     "oas-Oc-fiZ.title" : {
       "comment" : "Class = \"NSMenu\"; title = \"Open Recent\"; ObjectID = \"oas-Oc-fiZ\";",
       "extractionState" : "extracted_with_value",
@@ -969,18 +573,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Open Recent"
-          }
-        }
-      }
-    },
-    "ogc-rX-tC1.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Loosen\"; ObjectID = \"ogc-rX-tC1\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Loosen"
           }
         }
       }
@@ -1045,18 +637,6 @@
         }
       }
     },
-    "Ptp-SP-VEL.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Bigger\"; ObjectID = \"Ptp-SP-VEL\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Bigger"
-          }
-        }
-      }
-    },
     "pxx-59-PXV.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Save…\"; ObjectID = \"pxx-59-PXV\";",
       "extractionState" : "extracted_with_value",
@@ -1065,18 +645,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Save…"
-          }
-        }
-      }
-    },
-    "Q5e-8K-NDq.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Show Fonts\"; ObjectID = \"Q5e-8K-NDq\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Show Fonts"
           }
         }
       }
@@ -1117,18 +685,6 @@
         }
       }
     },
-    "RB4-Sm-HuC.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"\\tRight to Left\"; ObjectID = \"RB4-Sm-HuC\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "\tRight to Left"
-          }
-        }
-      }
-    },
     "rbD-Rh-wIN.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Check Spelling While Typing\"; ObjectID = \"rbD-Rh-wIN\";",
       "extractionState" : "extracted_with_value",
@@ -1149,18 +705,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Smart Dashes"
-          }
-        }
-      }
-    },
-    "Rqc-34-cIF.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Superscript\"; ObjectID = \"Rqc-34-cIF\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Superscript"
           }
         }
       }
@@ -1209,18 +753,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Window"
-          }
-        }
-      }
-    },
-    "tlD-Oa-oAM.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Kern\"; ObjectID = \"tlD-Oa-oAM\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Kern"
           }
         }
       }
@@ -1297,54 +829,6 @@
         }
       }
     },
-    "VIY-Ag-zcb.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Center\"; ObjectID = \"VIY-Ag-zcb\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Center"
-          }
-        }
-      }
-    },
-    "Vjx-xi-njq.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Italic\"; ObjectID = \"Vjx-xi-njq\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Italic"
-          }
-        }
-      }
-    },
-    "vKC-jM-MkH.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Paste Style\"; ObjectID = \"vKC-jM-MkH\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Paste Style"
-          }
-        }
-      }
-    },
-    "vLm-3I-IUL.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Show Ruler\"; ObjectID = \"vLm-3I-IUL\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Show Ruler"
-          }
-        }
-      }
-    },
     "vmV-6d-7jI.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Make Upper Case\"; ObjectID = \"vmV-6d-7jI\";",
       "extractionState" : "extracted_with_value",
@@ -1365,18 +849,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Clear Menu"
-          }
-        }
-      }
-    },
-    "w0m-vy-SC9.title" : {
-      "comment" : "Class = \"NSMenu\"; title = \"Ligatures\"; ObjectID = \"w0m-vy-SC9\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Ligatures"
           }
         }
       }
@@ -1405,18 +877,6 @@
         }
       }
     },
-    "wb2-vD-lq4.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Align Right\"; ObjectID = \"wb2-vD-lq4\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Align Right"
-          }
-        }
-      }
-    },
     "WeT-3V-zwk.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Paste and Match Style\"; ObjectID = \"WeT-3V-zwk\";",
       "extractionState" : "extracted_with_value",
@@ -1441,18 +901,6 @@
         }
       }
     },
-    "WRG-CD-K1S.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Underline\"; ObjectID = \"WRG-CD-K1S\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Underline"
-          }
-        }
-      }
-    },
     "x3v-GG-iWU.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Copy\"; ObjectID = \"x3v-GG-iWU\";",
       "extractionState" : "extracted_with_value",
@@ -1461,18 +909,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Copy"
-          }
-        }
-      }
-    },
-    "xQD-1f-W4t.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Use All\"; ObjectID = \"xQD-1f-W4t\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Use All"
           }
         }
       }
@@ -1513,18 +949,6 @@
         }
       }
     },
-    "YGs-j5-SAR.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"\\tDefault\"; ObjectID = \"YGs-j5-SAR\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "\tDefault"
-          }
-        }
-      }
-    },
     "Ynk-f8-cLZ.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Start Speaking\"; ObjectID = \"Ynk-f8-cLZ\";",
       "extractionState" : "extracted_with_value",
@@ -1545,30 +969,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Show Substitutions"
-          }
-        }
-      }
-    },
-    "ZM1-6Q-yy1.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Align Left\"; ObjectID = \"ZM1-6Q-yy1\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Align Left"
-          }
-        }
-      }
-    },
-    "ZvO-Gk-QUH.title" : {
-      "comment" : "Class = \"NSMenuItem\"; title = \"Paragraph\"; ObjectID = \"ZvO-Gk-QUH\";",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Paragraph"
           }
         }
       }

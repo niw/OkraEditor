@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 110;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -70,25 +70,19 @@
 /* Begin PBXFrameworksBuildPhase section */
 		54EED29B3019115800E36039 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				54EF7457301912F300F09804 /* OkraEditorSupport in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		54EED2A83019115900E36039 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		54EED2B23019115900E36039 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -153,8 +147,6 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				54EED2A03019115800E36039 /* OkraEditor */,
 			);
@@ -183,8 +175,6 @@
 				54EED2AE3019115900E36039 /* OkraEditorTests */,
 			);
 			name = OkraEditorTests;
-			packageProductDependencies = (
-			);
 			productName = OkraEditorTests;
 			productReference = 54EED2AB3019115900E36039 /* OkraEditorTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -206,8 +196,6 @@
 				54EED2B83019115900E36039 /* OkraEditorUITests */,
 			);
 			name = OkraEditorUITests;
-			packageProductDependencies = (
-			);
 			productName = OkraEditorUITests;
 			productReference = 54EED2B53019115900E36039 /* OkraEditorUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -244,7 +232,7 @@
 			);
 			mainGroup = 54EED2953019115800E36039;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
+			preferredProjectObjectVersion = 110;
 			productRefGroup = 54EED29F3019115800E36039 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -259,48 +247,36 @@
 /* Begin PBXResourcesBuildPhase section */
 		54EED29C3019115800E36039 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		54EED2A93019115900E36039 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		54EED2B33019115900E36039 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		54EED29A3019115800E36039 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		54EED2A73019115900E36039 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		54EED2B13019115900E36039 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -318,7 +294,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		54EED2BD3019115900E36039 /* Debug */ = {
+		54EED2BD3019115900E36039 /* Debug configuration for PBXProject "OkraEditor" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -385,7 +361,7 @@
 			};
 			name = Debug;
 		};
-		54EED2BE3019115900E36039 /* Release */ = {
+		54EED2BE3019115900E36039 /* Release configuration for PBXProject "OkraEditor" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -444,7 +420,7 @@
 			};
 			name = Release;
 		};
-		54EED2C03019115900E36039 /* Debug */ = {
+		54EED2C03019115900E36039 /* Debug configuration for PBXNativeTarget "OkraEditor" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -487,7 +463,7 @@
 			};
 			name = Debug;
 		};
-		54EED2C13019115900E36039 /* Release */ = {
+		54EED2C13019115900E36039 /* Release configuration for PBXNativeTarget "OkraEditor" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -530,7 +506,7 @@
 			};
 			name = Release;
 		};
-		54EED2C33019115900E36039 /* Debug */ = {
+		54EED2C33019115900E36039 /* Debug configuration for PBXNativeTarget "OkraEditorTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -552,7 +528,7 @@
 			};
 			name = Debug;
 		};
-		54EED2C43019115900E36039 /* Release */ = {
+		54EED2C43019115900E36039 /* Release configuration for PBXNativeTarget "OkraEditorTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -574,7 +550,7 @@
 			};
 			name = Release;
 		};
-		54EED2C63019115900E36039 /* Debug */ = {
+		54EED2C63019115900E36039 /* Debug configuration for PBXNativeTarget "OkraEditorUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Manual;
@@ -594,7 +570,7 @@
 			};
 			name = Debug;
 		};
-		54EED2C73019115900E36039 /* Release */ = {
+		54EED2C73019115900E36039 /* Release configuration for PBXNativeTarget "OkraEditorUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Manual;
@@ -620,37 +596,33 @@
 		54EED2993019115800E36039 /* Build configuration list for PBXProject "OkraEditor" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				54EED2BD3019115900E36039 /* Debug */,
-				54EED2BE3019115900E36039 /* Release */,
+				54EED2BD3019115900E36039 /* Debug configuration for PBXProject "OkraEditor" */,
+				54EED2BE3019115900E36039 /* Release configuration for PBXProject "OkraEditor" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		54EED2BF3019115900E36039 /* Build configuration list for PBXNativeTarget "OkraEditor" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				54EED2C03019115900E36039 /* Debug */,
-				54EED2C13019115900E36039 /* Release */,
+				54EED2C03019115900E36039 /* Debug configuration for PBXNativeTarget "OkraEditor" */,
+				54EED2C13019115900E36039 /* Release configuration for PBXNativeTarget "OkraEditor" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		54EED2C23019115900E36039 /* Build configuration list for PBXNativeTarget "OkraEditorTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				54EED2C33019115900E36039 /* Debug */,
-				54EED2C43019115900E36039 /* Release */,
+				54EED2C33019115900E36039 /* Debug configuration for PBXNativeTarget "OkraEditorTests" */,
+				54EED2C43019115900E36039 /* Release configuration for PBXNativeTarget "OkraEditorTests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		54EED2C53019115900E36039 /* Build configuration list for PBXNativeTarget "OkraEditorUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				54EED2C63019115900E36039 /* Debug */,
-				54EED2C73019115900E36039 /* Release */,
+				54EED2C63019115900E36039 /* Debug configuration for PBXNativeTarget "OkraEditorUITests" */,
+				54EED2C73019115900E36039 /* Release configuration for PBXNativeTarget "OkraEditorUITests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */

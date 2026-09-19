@@ -65,16 +65,12 @@ struct SearchView: View {
         return nil
     }
 
-    private var matchCountText: LocalizedStringKey {
-        matches.count == 1 ? "1 match" : "\(matches.count) matches"
-    }
-
     // The one line under the list, or nothing when there is nothing to say there.
     private var statusText: LocalizedStringKey? {
         if let hint {
             return hint
         }
-        return pattern != nil ? matchCountText : nil
+        return pattern != nil ? "\(matches.count) matches" : nil
     }
 
     // The bytes to look for, or nil when what has been typed is not a pattern yet.

@@ -17,10 +17,6 @@ struct BookmarkView: View {
         state.addressRadix.text(of: byteRange.lowerBound)
     }
 
-    private func byteCountText(of byteRange: Range<Int>) -> LocalizedStringKey {
-        byteRange.count == 1 ? "1 byte" : "\(byteRange.count) bytes"
-    }
-
     private var bookmarkList: some View {
         List {
             ForEach(state.bookmarks) { bookmark in
@@ -33,7 +29,7 @@ struct BookmarkView: View {
                         Text(addressText(of: bookmark.byteRange))
                             .monospacedDigit()
                         Spacer()
-                        Text(byteCountText(of: bookmark.byteRange))
+                        Text(Int64(bookmark.byteRange.count), format: .byteCount(style: .binary))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }

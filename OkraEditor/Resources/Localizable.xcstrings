@@ -4,17 +4,27 @@
     "%lld" : {
 
     },
-    "%lld bytes" : {
-
-    },
     "%lld matches" : {
-
-    },
-    "1 byte" : {
-
-    },
-    "1 match" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld match"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld matches"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Add Bookmark" : {
 

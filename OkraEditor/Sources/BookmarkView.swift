@@ -13,35 +13,22 @@ struct BookmarkView: View {
     @Environment(HexDocumentState.self)
     private var state
 
-    private func addressText(of byteRange: Range<Int>) -> String {
-        state.addressRadix.text(of: byteRange.lowerBound)
-    }
+    @State
+    private var selection: Set<Bookmark.ID> = []
 
     private var bookmarkList: some View {
-        List {
-            ForEach(state.bookmarks) { bookmark in
-                Button {
-                    state.select(byteRange: bookmark.byteRange)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "bookmark.fill")
-                            .foregroundStyle(.tint)
-                        Text(addressText(of: bookmark.byteRange))
-                            .monospacedDigit()
-                        Spacer()
-                        Text(Int64(bookmark.byteRange.count), format: .byteCount(style: .binary))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    Button("Remove", systemImage: "trash") {
-                        state.removeBookmark(bookmark)
-                    }
-                }
+        List(state.bookmarks, selection: $selection) { bookmark in
+            Label {
+                Text(state.addressRadix.text(of: bookmark.byteRange.lowerBound))
+                Spacer()
+                Text(Int64(bookmark.byteRange.count), format: .byteCount(style: .binary))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            } icon: {
+                Image(systemName: "bookmark")
+                    .symbolVariant(.fill)
             }
+            .monospacedDigit()
         }
         .overlay {
             if state.bookmarks.isEmpty {
@@ -51,6 +38,19 @@ struct BookmarkView: View {
                     description: Text("Select bytes, then add them here to come back to later.")
                 )
             }
+        }
+        .contextMenu { selection in
+            Button("Delete Bookmark") {
+                state.removeBookmark(ids: selection)
+                self.selection.removeAll()
+            }
+            .disabled(selection.isEmpty)
+        }
+        .onChange(of: selection) { _, newValue in
+            guard let bookmark = state.bookmarks.first(where: { newValue.contains($0.id) }) else {
+                return
+            }
+            state.select(byteRange: bookmark.byteRange)
         }
     }
 

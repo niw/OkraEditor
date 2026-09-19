@@ -52,8 +52,8 @@ final class HexDocumentState {
         bookmarks.insert(Bookmark(byteRange: byteRange), at: index)
     }
 
-    func removeBookmark(_ bookmark: Bookmark) {
-        bookmarks.removeAll { $0.id == bookmark.id }
+    func removeBookmark(ids: Set<Bookmark.ID>) {
+        bookmarks.removeAll { ids.contains($0.id) }
     }
 
     // Enough for every reading the inspector shows, which at most is a surrogate pair.

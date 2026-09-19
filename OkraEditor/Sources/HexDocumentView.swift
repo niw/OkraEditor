@@ -27,7 +27,7 @@ struct HexDocumentView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
                 .toolbar {
                     ToolbarItemGroup(placement: .primaryAction) {
-                        Button("Toggle Sidebar", systemImage: "sidebar.leading") {
+                        Button("Sidebar", systemImage: "sidebar.leading") {
                             switch columnVisibility {
                             case .detailOnly:
                                 columnVisibility = .automatic
@@ -65,7 +65,7 @@ struct HexDocumentView: View {
                     ToolbarSpacer(.flexible, placement: .primaryAction)
 
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Toggle Inspector", systemImage: "sidebar.trailing") {
+                        Button("Inspector", systemImage: "sidebar.trailing") {
                             isInspectorPresented.toggle()
                         }
                     }

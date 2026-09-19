@@ -65,6 +65,9 @@
     "Insert" : {
 
     },
+    "Inspector" : {
+
+    },
     "No Bookmarks" : {
 
     },
@@ -92,13 +95,10 @@
     "Select bytes, then add them here to come back to later." : {
 
     },
+    "Sidebar" : {
+
+    },
     "Text" : {
-
-    },
-    "Toggle Inspector" : {
-
-    },
-    "Toggle Sidebar" : {
 
     },
     "Type an even number of hexadecimal digits." : {

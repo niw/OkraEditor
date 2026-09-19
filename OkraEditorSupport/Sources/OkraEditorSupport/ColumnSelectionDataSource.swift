@@ -145,7 +145,7 @@ final class ColumnSelectionDataSource: NSObject, NSTextSelectionDataSource {
         }
     }
 
-    func location(_ location: any NSTextLocation, offsetBy offset: Int) -> (any NSTextLocation)? {
+    func location(_ location: any NSTextLocation, offsetBy offset: Int) -> any NSTextLocation? {
         let characterIndex = characterIndex(of: location) + offset
         guard characterIndex >= 0, characterIndex <= characterCount else {
             return nil

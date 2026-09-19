@@ -18,7 +18,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     private let provider: any HexContentProvider
 
-    private var editor: (any HexContentEditor)? {
+    private var editor: any HexContentEditor? {
         provider as? any HexContentEditor
     }
 

@@ -217,10 +217,10 @@ public final class ColumnContentManager: NSTextContentManager {
     }
 
     override public func enumerateTextElements(
-        from textLocation: (any NSTextLocation)?,
+        from textLocation: any NSTextLocation?,
         options: NSTextContentManager.EnumerationOptions = [],
         using block: (NSTextElement) -> Bool
-    ) -> (any NSTextLocation)? {
+    ) -> any NSTextLocation? {
         let isReversed = options.contains(.reverse)
 
         var rowIndex: Int = if let textLocation {
@@ -230,7 +230,7 @@ public final class ColumnContentManager: NSTextContentManager {
             isReversed ? rowCount - 1 : 0
         }
 
-        var edge: (any NSTextLocation)?
+        var edge: any NSTextLocation?
         while rowIndex >= 0, rowIndex < rowCount {
             let paragraph = paragraph(ofRow: rowIndex)
             edge = isReversed ? paragraph.elementRange?.location : paragraph.elementRange?.endLocation
@@ -247,11 +247,11 @@ public final class ColumnContentManager: NSTextContentManager {
     override public func replaceContents(in range: NSTextRange, with textElements: [NSTextElement]?) {
     }
 
-    override public func synchronizeToBackingStore(_ completionHandler: (((any Error)?) -> Void)?) {
+    override public func synchronizeToBackingStore(_ completionHandler: ((any Error?) -> Void)?) {
         completionHandler?(nil)
     }
 
-    override public func location(_ location: any NSTextLocation, offsetBy offset: Int) -> (any NSTextLocation)? {
+    override public func location(_ location: any NSTextLocation, offsetBy offset: Int) -> any NSTextLocation? {
         guard let location = location as? HexTextLocation else {
             return nil
         }

@@ -38,7 +38,7 @@ struct InspectorView: View {
         ByteValues(bytes: state.bytesAtCaret, precededBy: state.bytesBeforeCaret, byteOrder: state.byteOrder)
     }
 
-    private func text(of value: (some FixedWidthInteger)?) -> String {
+    private func text(of value: some FixedWidthInteger?) -> String {
         value.map { String($0) } ?? Self.missing
     }
 

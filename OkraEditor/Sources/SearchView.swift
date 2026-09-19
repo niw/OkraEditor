@@ -26,7 +26,7 @@ struct SearchView: View {
 
     @State
     private var isSearching: Bool = false
-    
+
     @State
     private var selection: Set<Int> = []
 
@@ -143,7 +143,7 @@ struct SearchView: View {
     // The pattern and the choices about it, which stay put while the matches below scroll.
     private var fieldView: some View {
         VStack {
-            HStack {
+            HStack(alignment: .firstTextBaseline) {
                 Picker("Find", selection: $kind) {
                     ForEach(PatternKind.allCases) { kind in
                         Text(kind.label).tag(kind)
@@ -151,15 +151,16 @@ struct SearchView: View {
                 }
                 .pickerStyle(.menu)
                 .labelsHidden()
-                .frame(maxWidth: .infinity, alignment: .leading)
 
+                Spacer()
+                
                 Menu("Options", systemImage: "slider.horizontal.3") {
-                    Toggle("Ignore Case", isOn: $ignoresAsciiCase)
+                    Toggle("Ignore Case", systemImage: "textformat", isOn: $ignoresAsciiCase)
                         .disabled(kind != .text)
                     Toggle("In Selection", isOn: $withinSelection)
                 }
-                .menuIndicator(.hidden)
                 .labelStyle(.iconOnly)
+                .menuIndicator(.hidden)
             }
             .buttonStyle(.borderless)
 
@@ -171,8 +172,9 @@ struct SearchView: View {
                     }
                 }
         }
+        .controlSize(.small)
     }
-    
+
     private var matchList: some View {
         List(matches.enumerated(), id: \.offset, selection: $selection) { index, match in
             HStack {
@@ -223,14 +225,14 @@ struct SearchView: View {
                     fieldView
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                    
+
                     if isSearching || statusText != nil {
                         Divider()
                         statusView
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                     }
-                    
+
                     Divider()
                 }
             }

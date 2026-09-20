@@ -26,6 +26,8 @@ final class HexDocumentState {
     // `read(from:ofType:)` and `write(to:ofType:)`, which are not either.
     private let storage = Mutex(PieceTable())
 
+    var selectionRevealRequest: UUID?
+
     var selection: ByteSelection = .init(caretAt: 0)
 
     // Typing inserts by default. It stays as it is set until it is set again.
@@ -134,7 +136,7 @@ final class HexDocumentState {
 // NOTE: The reads are nonisolated because the rows of the view are built by
 // `NSTextContentManager`, which is not on the main actor. They are safe there because the
 // contents are guarded by a lock.
-extension HexDocumentState: HexContentEditor {
+extension HexDocumentState: HexContentEditor, SearchContentProvider {
     nonisolated var byteCount: Int {
         storage.withLock { pieceTable in
             pieceTable.count

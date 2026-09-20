@@ -13,6 +13,9 @@ struct HexDocumentView: View {
     @Environment(HexDocumentState.self)
     private var state
 
+    @Environment(SearchState.self)
+    private var searchState
+
     @State
     private var columnVisibility: NavigationSplitViewVisibility = .automatic
     @State
@@ -68,6 +71,10 @@ struct HexDocumentView: View {
                     }
                 }
         }
+        .onChange(of: state.contentsChange) { searchState.scheduleSearch(in: state) }
+        .onChange(of: searchState.focusRequest) {
+            columnVisibility = .all
+        }
         .animation(.default, value: columnVisibility)
         .environment(state)
     }
@@ -76,4 +83,5 @@ struct HexDocumentView: View {
 #Preview {
     HexDocumentView()
         .environment(HexDocumentState())
+        .environment(SearchState())
 }

@@ -310,3 +310,102 @@ func `the state keeps its bytes after the document is gone`() {
     #expect(state?.byteCount == 3)
     #expect(state?.bytes(in: 0 ..< 3) == Data([0x41, 0x42, 0x43]))
 }
+
+@Test
+@MainActor
+func `find commands wrap in both directions and include overlapping matches`() async {
+    let state = stateWithBytes([0x41, 0x41, 0x41, 0x42, 0x41, 0x41])
+    let searchState = SearchState()
+    searchState.text = "41 41"
+
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(state.selection.byteRange == 1 ..< 3)
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(state.selection.byteRange == 4 ..< 6)
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(state.selection.byteRange == 0 ..< 2)
+    #expect(await searchState.find(in: state, forward: false).value == true)
+    #expect(state.selection.byteRange == 4 ..< 6)
+}
+
+@Test
+@MainActor
+func `find within selection retains its scope while navigating`() async {
+    let state = stateWithBytes([0x41, 0x41, 0x42, 0x41])
+    state.select(byteRange: 0 ..< 3)
+    let searchState = SearchState()
+    searchState.text = "41"
+    searchState.withinSelection = true
+
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(state.selection.byteRange == 1 ..< 2)
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(state.selection.byteRange == 0 ..< 1)
+    #expect(searchState.matches == [0 ..< 1, 1 ..< 2])
+}
+
+@Test
+@MainActor
+func `find refreshes matches after an edit`() async {
+    let state = stateWithBytes([0x41, 0x42, 0x41])
+    let searchState = SearchState()
+    searchState.text = "41"
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    state.replaceBytes(in: 2 ..< 3, with: Data([0x42]), undoManager: nil)
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(searchState.matches == [0 ..< 1])
+    #expect(state.selection.byteRange == 0 ..< 1)
+}
+
+@Test
+@MainActor
+func `using the selection for find enables search navigation`() {
+    let state = stateWithBytes([0x00, 0xFF, 0x41])
+    let controller = HexDocumentWindowController(state: state)
+    let item = NSMenuItem(title: "Find", action: #selector(HexDocumentWindowController.performFindPanelAction(_:)), keyEquivalent: "")
+    item.tag = 2
+    #expect(!controller.validateUserInterfaceItem(item))
+    item.tag = 3
+    #expect(!controller.validateUserInterfaceItem(item))
+
+    state.select(byteRange: 0 ..< 2)
+    item.tag = 7
+    controller.performFindPanelAction(item)
+    item.tag = 2
+    #expect(controller.validateUserInterfaceItem(item))
+    item.tag = 3
+    #expect(controller.validateUserInterfaceItem(item))
+
+    item.tag = 12
+    #expect(!controller.validateUserInterfaceItem(item))
+}
+
+@Test
+@MainActor
+func `find reports a match, no match, and cancellation`() async {
+    let state = stateWithBytes([0x41, 0x42, 0x41])
+    let searchState = SearchState()
+    searchState.text = "41"
+    #expect(await searchState.find(in: state, forward: true).value == true)
+
+    searchState.text = "FF"
+    #expect(await searchState.find(in: state, forward: true).value == false)
+
+    let task = searchState.find(in: state, forward: true)
+    task.cancel()
+    #expect(await task.value == nil)
+}
+
+@Test
+@MainActor
+func `scheduling a search immediately clears obsolete matches`() async {
+    let state = stateWithBytes([0x41, 0x42, 0x41])
+    let searchState = SearchState()
+    searchState.text = "41"
+    #expect(await searchState.find(in: state, forward: true).value == true)
+    #expect(searchState.matches == [0 ..< 1, 2 ..< 3])
+
+    state.replaceBytes(in: 0 ..< state.byteCount, with: Data(), undoManager: nil)
+    searchState.scheduleSearch(in: state)
+    #expect(searchState.matches.isEmpty)
+}

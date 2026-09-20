@@ -10,6 +10,9 @@ import OkraEditorSupport
 import SwiftUI
 
 struct SidebarView: View {
+    @Environment(SearchState.self)
+    private var searchState
+
     @State
     private var tab: Tab = .search
 
@@ -49,6 +52,9 @@ struct SidebarView: View {
                 BookmarkView()
             }
         }
+        .onChange(of: searchState.focusRequest) {
+            tab = .search
+        }
         .safeAreaInset(edge: .top) {
             Picker("Pane", selection: $tab) {
                 ForEach(Tab.allCases) { tab in
@@ -70,5 +76,6 @@ struct SidebarView: View {
 #Preview {
     SidebarView()
         .environment(HexDocumentState())
+        .environment(SearchState())
         .frame(width: 260, height: 420)
 }

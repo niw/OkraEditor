@@ -16,6 +16,7 @@ struct HexViewRepresentable: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject {
+        var selectionRevealRequest: UUID?
         private weak var hexView: HexView?
 
         func observe(_ hexView: HexView) {
@@ -44,6 +45,12 @@ struct HexViewRepresentable: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let hexView = scrollView.documentView as? HexView else {
             return
+        }
+
+        if context.coordinator.selectionRevealRequest != state.selectionRevealRequest {
+            context.coordinator.selectionRevealRequest = state.selectionRevealRequest
+            hexView.scrollSelectionIntoView()
+            hexView.window?.makeFirstResponder(hexView)
         }
 
         // Setting this reads every row again, so it only takes what it is given when it differs.

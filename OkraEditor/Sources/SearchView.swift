@@ -5,6 +5,7 @@
 //  Created by Yoshimasa Niwa on 8/2/26.
 //
 
+import AppKit
 import Foundation
 import OkraEditorSupport
 import SwiftUI
@@ -15,137 +16,47 @@ struct SearchView: View {
     @Environment(HexDocumentState.self)
     private var state
 
-    @State
-    private var text: String = ""
-    @State
-    private var kind: PatternKind = .hexadecimal
-    @State
-    private var ignoresAsciiCase: Bool = false
-    @State
-    private var withinSelection: Bool = false
-
-    @State
-    private var isSearching: Bool = false
+    @FocusState
+    private var isSearchFocused: Bool
 
     @State
     private var selection: Set<Range<Int>> = []
 
-    // Every place the current pattern occurs, in order. Empty while there is no pattern yet
-    // or nothing matches.
-    @State
-    private var matches: [Range<Int>] = []
+    @Environment(SearchState.self)
+    private var searchState
 
-    @State
-    private var searchTask: Task<Void, Never>?
-
-    enum PatternKind: String, CaseIterable, Identifiable {
-        case hexadecimal
-        case text
-
-        var id: String {
-            rawValue
-        }
-
-        var label: LocalizedStringResource {
-            switch self {
-            case .hexadecimal:
-                "Hexadecimal"
-            case .text:
-                "Text"
-            }
-        }
-    }
-
-    private var pattern: Data? {
-        pattern(of: text, kind: kind)
-    }
-
-    // The one line under the list, or nothing when there is nothing to say there.
+    /// The result count or input validation message.
     private var statusText: LocalizedStringResource? {
-        if pattern != nil {
-            "\(matches.count) matches"
-        } else if kind == .hexadecimal, !text.isEmpty {
+        if searchState.pattern != nil {
+            "\(searchState.matches.count) matches"
+        } else if searchState.kind == .hexadecimal, !searchState.text.isEmpty {
             "Type an even number of hexadecimal digits."
         } else {
             nil
         }
     }
 
-    // The bytes to look for, or nil when what has been typed is not a pattern yet.
-    private func pattern(of text: String, kind: PatternKind) -> Data? {
-        switch kind {
-        case .text:
-            return text.isEmpty ? nil : Data(text.utf8)
-        case .hexadecimal:
-            var nibbles: [UInt8] = []
-            for scalar in text.unicodeScalars where !scalar.properties.isWhitespace {
-                guard let digit = scalar.hexadecimalDigitValue else {
-                    return nil
-                }
-                nibbles.append(digit)
-            }
-            guard !nibbles.isEmpty, nibbles.count.isMultiple(of: 2) else {
-                return nil
-            }
-            return Data(stride(from: 0, to: nibbles.count, by: 2).map { nibbles[$0] << 4 | nibbles[$0 + 1] })
-        }
-    }
-
-    // Search again, after a little pause so a run of typing does not fire a search for every
-    // keystroke. The pattern decides the range: the whole document, or the selection when that
-    // is what was asked for.
-    private func scheduleSearch() {
-        searchTask?.cancel()
-        searchTask = Task {
-            try? await Task.sleep(for: .milliseconds(200))
-            guard !Task.isCancelled else {
-                return
-            }
-            await search()
-        }
-    }
-
-    private func search() async {
-        guard let pattern else {
-            matches = []
-            return
-        }
-
-        let selection = state.selection.byteRange
-        let byteCount = state.byteCount
-        let range = withinSelection ? selection : 0 ..< byteCount
-        guard range.count >= pattern.count else {
-            matches = []
-            return
-        }
-        let snapshot = state.snapshot()
-        let ignoringAsciiCase = ignoresAsciiCase
-
-        isSearching = true
-        let found = await Task.detached {
-            snapshot.allRanges(of: pattern, in: range, ignoringAsciiCase: ignoringAsciiCase)
-        }
-        .value
-        isSearching = false
-        matches = found
-    }
-
-    // The bytes that matched, so a row can be told from the others at a glance. Only the first
-    // few, so that a long pattern cannot make the row wider than the sidebar.
+    /// Formats a short preview of the matched bytes.
+    ///
+    /// - Parameter match: The range to preview.
+    /// - Returns: A hexadecimal preview.
     private func byteText(of match: Range<Int>) -> String {
-        let end = min(match.upperBound, match.lowerBound + Self.shownByteCount)
+        guard match.lowerBound < state.byteCount else { return "" }
+        let end = min(match.upperBound, match.lowerBound + Self.shownByteCount, state.byteCount)
         let text = state.bytes(in: match.lowerBound ..< end)
             .map { String(format: "%02X", $0) }
             .joined(separator: " ")
         return end < match.upperBound ? text + "…" : text
     }
 
-    // The pattern and the choices about it, which stay put while the matches below scroll.
+    /// The search input and its options.
     private var fieldView: some View {
-        VStack {
+        @Bindable var searchState = searchState
+
+        return VStack {
             HStack(alignment: .firstTextBaseline) {
-                Picker("Find", selection: $kind) {
-                    ForEach(PatternKind.allCases) { kind in
+                Picker("Find", selection: $searchState.kind) {
+                    ForEach(SearchState.PatternKind.allCases) { kind in
                         Text(kind.label).tag(kind)
                     }
                 }
@@ -155,28 +66,32 @@ struct SearchView: View {
                 Spacer()
 
                 Menu("Options", systemImage: "slider.horizontal.3") {
-                    Toggle("Ignore Case", systemImage: "textformat", isOn: $ignoresAsciiCase)
-                        .disabled(kind != .text)
-                    Toggle("In Selection", isOn: $withinSelection)
+                    Toggle("Ignore Case", systemImage: "textformat", isOn: $searchState.ignoresAsciiCase)
+                        .disabled(searchState.kind != .text)
+                    Toggle("In Selection", isOn: $searchState.withinSelection)
                 }
                 .labelStyle(.iconOnly)
                 .menuIndicator(.hidden)
             }
             .buttonStyle(.borderless)
 
-            SearchField(kind.label, text: $text)
+            SearchField(searchState.kind.label, text: $searchState.text)
                 .onSubmit {
-                    searchTask?.cancel()
+                    let task = searchState.find(in: state, forward: true)
                     Task {
-                        await search()
+                        if await task.value == false {
+                            NSSound.beep()
+                        }
                     }
                 }
+                .focused($isSearchFocused)
         }
         .controlSize(.small)
     }
 
+    /// The matches and their synchronized byte selection.
     private var matchList: some View {
-        List(matches, id: \.self, selection: $selection) { match in
+        List(searchState.matches, id: \.self, selection: $selection) { match in
             HStack {
                 Text(state.addressRadix.text(of: match.lowerBound))
                     .monospacedDigit()
@@ -190,25 +105,28 @@ struct SearchView: View {
             }
         }
         .overlay {
-            if matches.isEmpty, !isSearching, pattern != nil {
+            if searchState.matches.isEmpty, !searchState.isSearching, searchState.pattern != nil {
                 ContentUnavailableView("Not Found", systemImage: "magnifyingglass")
             }
         }
-        .onChange(of: matches) { _, newValue in
+        .onChange(of: searchState.matches) { _, newValue in
             selection.formIntersection(newValue)
         }
+        .onChange(of: state.selection) {
+            selection = Set(searchState.matches.filter { $0 == state.selection.byteRange })
+        }
         .onChange(of: selection) { _, newValue in
-            guard let match = matches.first(where: { newValue.contains($0) }) else {
+            guard let match = searchState.matches.first(where: { newValue.contains($0) }) else {
                 return
             }
             state.select(byteRange: match)
         }
     }
 
-    // What the list cannot say on its own, in the one line under it.
+    /// The search progress and result summary.
     private var statusView: some View {
         HStack {
-            if isSearching {
+            if searchState.isSearching {
                 ProgressView()
                 Text("Searching…")
             } else if let statusText {
@@ -228,7 +146,7 @@ struct SearchView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
 
-                    if isSearching || statusText != nil {
+                    if searchState.isSearching || statusText != nil {
                         Divider()
                         statusView
                             .padding(.horizontal, 10)
@@ -238,16 +156,36 @@ struct SearchView: View {
                     Divider()
                 }
             }
+            .onDisappear { isSearchFocused = false }
+            .task(id: searchState.focusRequest) {
+                guard searchState.focusRequest != nil else { return }
+                // Defer focus until SwiftUI has had a chance to reveal the sidebar.
+                await Task.yield()
+                guard !Task.isCancelled else { return }
+                isSearchFocused = true
+            }
             .scrollEdgeEffectStyle(.hard, for: .top)
-            .onChange(of: text, scheduleSearch)
-            .onChange(of: kind, scheduleSearch)
-            .onChange(of: ignoresAsciiCase, scheduleSearch)
-            .onChange(of: withinSelection, scheduleSearch)
+            .onChange(of: searchState.text, { searchState.scheduleSearch(in: state) })
+            .onChange(of: searchState.kind, { searchState.scheduleSearch(in: state) })
+            .onChange(of: searchState.ignoresAsciiCase, { searchState.scheduleSearch(in: state) })
+            .onChange(of: searchState.withinSelection, { searchState.scheduleSearch(in: state) })
+    }
+}
+
+private extension SearchState.PatternKind {
+    var label: LocalizedStringResource {
+        switch self {
+            case .hexadecimal:
+                "Hexadecimal"
+            case .text:
+                "Text"
+        }
     }
 }
 
 #Preview {
     SearchView()
         .environment(HexDocumentState())
+        .environment(SearchState())
         .frame(width: 260, height: 420)
 }

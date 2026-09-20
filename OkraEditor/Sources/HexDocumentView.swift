@@ -17,7 +17,7 @@ struct HexDocumentView: View {
     private var searchState
 
     @State
-    private var columnVisibility: NavigationSplitViewVisibility = .automatic
+    private var columnVisibility: NavigationSplitViewVisibility = .detailOnly
     @State
     private var isInspectorPresented: Bool = true
 

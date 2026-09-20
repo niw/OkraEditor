@@ -45,6 +45,14 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     public var bytesPerGroup: Int
 
+    /// The space between the columns and the edges of the view.
+    public var containerInset: NSEdgeInsets = .init(top: 8, left: 12, bottom: 8, right: 12) {
+        didSet {
+            updateFrameSize()
+            updateColumnsForVisibleWidth()
+        }
+    }
+
     public let offsetColumnView: ColumnView
 
     public let hexadecimalColumnView: ColumnView
@@ -179,32 +187,36 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         hexadecimalColumnView.rowHeight
     }
 
+    /// Positions the columns and sizes the view to include the container inset.
     public func updateFrameSize() {
         for columnView in columnViews {
             columnView.updateFrameSize()
         }
 
-        var x: CGFloat = 0
+        var x = containerInset.left
         for columnView in columnViews {
-            columnView.setFrameOrigin(CGPoint(x: x, y: 0))
+            columnView.setFrameOrigin(CGPoint(x: x, y: containerInset.top))
             x = columnView.frame.maxX + Self.columnSpacing
         }
 
         setFrameSize(
             CGSize(
-                width: characterColumnView.frame.maxX,
-                height: columnViews.map(\.frame.height).max() ?? 0
+                width: characterColumnView.frame.maxX + containerInset.right,
+                height: (columnViews.map(\.frame.maxY).max() ?? containerInset.top) + containerInset.bottom
             )
         )
     }
 
-    // The most bytes a row can hold within `width`, in whole groups.
+    /// Returns the most bytes a row can hold within the given width, in whole groups.
+    ///
+    /// - Parameter width: The available width, including the container inset.
+    /// - Returns: The number of bytes per row, with a minimum of one group.
     public func bytesPerRow(fitting width: CGFloat) -> Int {
         let characterWidth = hexadecimalColumnView.characterWidth
         guard characterWidth > 0 else {
             return bytesPerGroup
         }
-        let spacing = Self.columnSpacing * 2
+        let spacing = Self.columnSpacing * 2 + containerInset.left + containerInset.right
         let digits = offsetDigits
 
         var fitting = bytesPerGroup
@@ -222,22 +234,24 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         return fitting
     }
 
-    // The byte the topmost visible row starts at.
+    /// The byte the topmost visible row starts at.
     public var topByteOffset: Int {
         guard rowHeight > 0 else {
             return 0
         }
-        return Int(max(0, visibleRect.minY) / rowHeight) * bytesPerRow
+        return Int(max(0, visibleRect.minY - containerInset.top) / rowHeight) * bytesPerRow
     }
 
-    // Puts the row holding the byte at the top of the screen, so going to an address lands
-    // somewhere predictable rather than only just inside the edge.
+    /// Puts the row holding the byte at the top of the visible area.
+    ///
+    /// - Parameter byteOffset: The byte offset of the row to reveal.
     public func scroll(toByteOffset byteOffset: Int) {
         guard rowHeight > 0, let clipView = superview as? NSClipView else {
             return
         }
         let rowIndex = max(0, byteOffset) / bytesPerRow
-        let y = min(CGFloat(rowIndex) * rowHeight, max(0, frame.height - clipView.bounds.height))
+        let rowOrigin = rowIndex == 0 ? 0 : containerInset.top + CGFloat(rowIndex) * rowHeight
+        let y = min(rowOrigin, max(0, frame.height - clipView.bounds.height))
         clipView.scroll(to: CGPoint(x: clipView.bounds.origin.x, y: y))
         enclosingScrollView?.reflectScrolledClipView(clipView)
     }

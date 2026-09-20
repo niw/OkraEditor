@@ -32,8 +32,6 @@ struct HexViewRepresentable: NSViewRepresentable {
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = true
-        scrollView.contentView.automaticallyAdjustsContentInsets = false
-        scrollView.contentView.contentInsets = .init(top: 10, left: 10, bottom: 10, right: 10)
 
         let hexView = HexView(provider: state, font: Self.font)
         scrollView.documentView = hexView

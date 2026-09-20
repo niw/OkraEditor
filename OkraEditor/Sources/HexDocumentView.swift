@@ -33,8 +33,10 @@ struct HexDocumentView: View {
                     ToolbarItemGroup {
                         Button("Sidebar", systemImage: "sidebar.leading") {
                             columnVisibility = switch columnVisibility {
-                            case .detailOnly: .automatic
-                            default: .detailOnly
+                            case .detailOnly:
+                                .automatic
+                            default:
+                                .detailOnly
                             }
                         }
                     }
@@ -76,7 +78,9 @@ struct HexDocumentView: View {
                     }
                 }
         }
-        .onChange(of: state.contentsChange) { searchState.scheduleSearch(in: state) }
+        .onChange(of: state.contentsChange) {
+            searchState.scheduleSearch(in: state)
+        }
         .onChange(of: searchState.focusRequest) {
             columnVisibility = .all
         }

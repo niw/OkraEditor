@@ -9,11 +9,11 @@ import AppKit
 import SwiftUI
 
 struct SearchField: NSViewRepresentable {
-    typealias NSViewType = NSSearchField
-
     @Binding
     private var text: String
+
     private var titleResource: LocalizedStringResource
+
     private var onSubmit: (() -> Void)?
 
     init(_ titleResource: LocalizedStringResource, text: Binding<String>) {
@@ -56,6 +56,7 @@ struct SearchField: NSViewRepresentable {
     final class Coordinator: NSObject, NSSearchFieldDelegate {
         @Binding
         private var text: String
+
         var onSubmit: (() -> Void)?
 
         init(text: Binding<String>, onSubmit: (() -> Void)? = nil) {

@@ -38,6 +38,7 @@
 
 # Wraps the braces.
 --empty-braces linebreak
+--enable wrapCaseBodies
 --enable wrapEnumCases
 --enable wrapGuardStatementBodies
 --enable wrapMultilineFunctionChains

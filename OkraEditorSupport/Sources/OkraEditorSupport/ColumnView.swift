@@ -22,13 +22,13 @@ public final class ColumnView: NSView {
     private var selectionNavigation: NSTextSelectionNavigation
 
     private var lineHeightMultiple: CGFloat = 1.5
-    
+
     /// The vertical offset that centers the text within the row.
     private var rowTextOffset: CGFloat {
         let font = contentManager.font
         return (rowHeight - ceil(font.ascender - font.descender + font.leading)) / 2
     }
-    
+
     public private(set) var rowHeight: CGFloat = 0
 
     public private(set) var characterWidth: CGFloat = 0

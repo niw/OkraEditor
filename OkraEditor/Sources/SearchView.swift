@@ -159,7 +159,9 @@ struct SearchView: View {
                     Divider()
                 }
             }
-            .onDisappear { isSearchFocused = false }
+            .onDisappear {
+                isSearchFocused = false
+            }
             .task(id: searchState.focusRequest) {
                 guard searchState.focusRequest != nil else {
                     return
@@ -172,10 +174,18 @@ struct SearchView: View {
                 isSearchFocused = true
             }
             .scrollEdgeEffectStyle(.hard, for: .top)
-            .onChange(of: searchState.text) { searchState.scheduleSearch(in: state) }
-            .onChange(of: searchState.kind) { searchState.scheduleSearch(in: state) }
-            .onChange(of: searchState.ignoresAsciiCase) { searchState.scheduleSearch(in: state) }
-            .onChange(of: searchState.withinSelection) { searchState.scheduleSearch(in: state) }
+            .onChange(of: searchState.text) {
+                searchState.scheduleSearch(in: state)
+            }
+            .onChange(of: searchState.kind) {
+                searchState.scheduleSearch(in: state)
+            }
+            .onChange(of: searchState.ignoresAsciiCase) {
+                searchState.scheduleSearch(in: state)
+            }
+            .onChange(of: searchState.withinSelection) {
+                searchState.scheduleSearch(in: state)
+            }
     }
 }
 

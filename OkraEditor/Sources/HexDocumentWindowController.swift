@@ -84,14 +84,20 @@ extension HexDocumentWindowController: NSUserInterfaceValidations {
         if item.action == #selector(centerSelectionInVisibleArea(_:)) {
             return state.byteCount > 0
         }
+
         guard item.action == #selector(performFindPanelAction(_:)) else {
             return false
         }
+
         switch NSTextFinder.Action(rawValue: item.tag) {
-        case .showFindInterface: return true
-        case .nextMatch, .previousMatch: return searchState.pattern != nil
-        case .setSearchString: return state.selectedByteCount > 0
-        default: return false
+        case .showFindInterface:
+            return true
+        case .nextMatch, .previousMatch:
+            return searchState.pattern != nil
+        case .setSearchString:
+            return state.selectedByteCount > 0
+        default:
+            return false
         }
     }
 }

@@ -18,7 +18,7 @@ public final class ColumnContentManager: NSTextContentManager {
     public var font: NSFont
 
     public var textColor: NSColor
-    public var placeholderDotColor: NSColor = .tertiaryLabelColor
+    public var placeholderDotColor: NSColor = .controlAccentColor
 
     // Bytes that were not in the file when it was opened are drawn in this instead.
     public var addedColor: NSColor = .systemOrange

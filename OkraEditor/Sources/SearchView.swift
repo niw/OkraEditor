@@ -164,7 +164,7 @@ struct SearchView: View {
             }
             .buttonStyle(.borderless)
 
-            TextField(kind.label, text: $text)
+            SearchField(kind.label, text: $text)
                 .onSubmit {
                     searchTask?.cancel()
                     Task {

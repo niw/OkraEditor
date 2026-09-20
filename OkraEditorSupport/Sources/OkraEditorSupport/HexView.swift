@@ -55,7 +55,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         provider: any HexContentProvider,
         bytesPerRow: Int = 16,
         bytesPerGroup: Int = 8,
-        font: NSFont = .monospacedSystemFont(ofSize: 12, weight: .regular)
+        font: NSFont = .monospacedSystemFont(ofSize: 0, weight: .regular)
     ) {
         self.provider = provider
         self.font = font

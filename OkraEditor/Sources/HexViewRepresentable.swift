@@ -35,7 +35,7 @@ struct HexViewRepresentable: NSViewRepresentable {
         scrollView.contentView.automaticallyAdjustsContentInsets = false
         scrollView.contentView.contentInsets = .init(top: 10, left: 10, bottom: 10, right: 10)
 
-        let hexView = HexView(provider: state)
+        let hexView = HexView(provider: state, font: Self.font)
         scrollView.documentView = hexView
         context.coordinator.observe(hexView)
 
@@ -56,5 +56,20 @@ struct HexViewRepresentable: NSViewRepresentable {
         // Setting this reads every row again, so it only takes what it is given when it differs.
         hexView.characterEncoding = state.characterEncoding
         hexView.isInsertMode = state.isInsertMode
+    }
+
+    private static var font: NSFont {
+        // Use system monospace font (SF Mono on macOS 27) with 0 without slash.
+        let baseFont = NSFont.monospacedSystemFont(ofSize: 0, weight: .regular)
+        let descriptor = baseFont.fontDescriptor.addingAttributes([
+            .featureSettings: [
+                [
+                    NSFontDescriptor.FeatureKey.typeIdentifier: kStylisticAlternativesType,
+                    NSFontDescriptor.FeatureKey.selectorIdentifier: kStylisticAltThreeOnSelector,
+                ],
+            ],
+        ])
+        
+        return NSFont(descriptor: descriptor, size: baseFont.pointSize) ?? baseFont
     }
 }

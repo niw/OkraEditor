@@ -18,6 +18,7 @@ public final class ColumnContentManager: NSTextContentManager {
     public var font: NSFont
 
     public var textColor: NSColor
+    public var placeholderDotColor: NSColor = .tertiaryLabelColor
 
     // Bytes that were not in the file when it was opened are drawn in this instead.
     public var addedColor: NSColor = .systemOrange
@@ -135,6 +136,7 @@ public final class ColumnContentManager: NSTextContentManager {
                 .foregroundColor: textColor
             ]
         )
+        colorReplacementCharacters(in: attributedString, byteOffset: byteOffset, end: end)
         colorAddedBytes(in: attributedString, ofRow: rowIndex, byteOffset: byteOffset, end: end)
         alignCharactersToCells(in: attributedString)
 
@@ -147,6 +149,29 @@ public final class ColumnContentManager: NSTextContentManager {
         return paragraph
     }
 
+    /// Dims placeholder dots while leaving literal periods in the normal text color.
+    ///
+    /// - Parameters:
+    ///   - attributedString: The displayed row, with one UTF-16 unit per byte.
+    ///   - byteOffset: The first byte offset in the row.
+    ///   - end: The byte offset after the last byte in the row.
+    private func colorReplacementCharacters(in attributedString: NSMutableAttributedString, byteOffset: Int, end: Int) {
+        guard layout.kind == .character, byteOffset < end else {
+            return
+        }
+        let bytes = provider.bytes(in: byteOffset ..< end)
+        // In both ASCII and UTF-8, a literal period is encoded as 0x2E.
+        for (offset, unit) in attributedString.string.utf16.prefix(bytes.count).enumerated()
+            where unit == 0x2E && bytes[bytes.startIndex + offset] != 0x2E
+        {
+            attributedString.addAttribute(
+                .foregroundColor,
+                value: self.placeholderDotColor,
+                range: NSRange(location: offset, length: 1)
+            )
+        }
+    }
+    
     // The offset column shows no bytes, so nothing in it is coloured.
     private func colorAddedBytes(in attributedString: NSMutableAttributedString, ofRow rowIndex: Int, byteOffset: Int, end: Int) {
         guard layout.kind != .offset, byteOffset < end else {

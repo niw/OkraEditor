@@ -21,9 +21,6 @@ public final class ColumnContentManager: NSTextContentManager {
     public var textColor: NSColor
     public var placeholderDotColor: NSColor = .controlAccentColor
 
-    // Bytes that were not in the file when it was opened are drawn in this instead.
-    public var addedColor: NSColor = .systemOrange
-
     public init(provider: any HexContentProvider, layout: ColumnLayout, font: NSFont, textColor: NSColor) {
         self.provider = provider
         self.layout = layout
@@ -138,7 +135,6 @@ public final class ColumnContentManager: NSTextContentManager {
             ]
         )
         colorReplacementCharacters(in: attributedString, byteOffset: byteOffset, end: end)
-        colorAddedBytes(in: attributedString, ofRow: rowIndex, byteOffset: byteOffset, end: end)
         alignCharactersToCells(in: attributedString)
 
         let paragraph = NSTextParagraph(attributedString: attributedString)
@@ -170,25 +166,6 @@ public final class ColumnContentManager: NSTextContentManager {
                 value: self.placeholderDotColor,
                 range: NSRange(location: offset, length: 1)
             )
-        }
-    }
-
-    // The offset column shows no bytes, so nothing in it is coloured.
-    private func colorAddedBytes(in attributedString: NSMutableAttributedString, ofRow rowIndex: Int, byteOffset: Int, end: Int) {
-        guard layout.kind != .offset, byteOffset < end else {
-            return
-        }
-        for addedRange in provider.addedByteRanges(in: byteOffset ..< end) {
-            for byte in addedRange {
-                guard let characterOffset = layout.characterOffset(ofByteAt: byte - byteOffset) else {
-                    continue
-                }
-                attributedString.addAttribute(
-                    .foregroundColor,
-                    value: addedColor,
-                    range: NSRange(location: characterOffset, length: layout.charactersPerByte)
-                )
-            }
         }
     }
 

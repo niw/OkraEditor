@@ -34,6 +34,13 @@ public final class ColumnView: NSView {
 
     public private(set) var characterWidth: CGFloat = 0
 
+    // The background of bytes that were not in the file when it was opened.
+    public var addedBackgroundColor: NSColor = .systemCyan.withAlphaComponent(0.2) {
+        didSet {
+            needsDisplay = true
+        }
+    }
+
     // The column holds no state of its own. It draws what it is given, and what the provider
     // says is selected.
     public var selection: ByteSelection {
@@ -375,7 +382,12 @@ public final class ColumnView: NSView {
             return
         }
 
-        drawSelection(from: firstRow, to: lastRow)
+        let addedFrames = addedByteFrames(from: firstRow, to: lastRow)
+        addedBackgroundColor.setFill()
+        for frame in addedFrames {
+            frame.fill()
+        }
+        drawSelection(from: firstRow, to: lastRow, addedFrames: addedFrames)
 
         _ = layoutManager.enumerateTextLayoutFragments(
             from: contentManager.location(ofRow: firstRow),
@@ -393,17 +405,59 @@ public final class ColumnView: NSView {
         drawCaret(from: firstRow, to: lastRow)
     }
 
+    // Each added range spans its cells and the gaps between them within one row.
+    private func addedByteFrames(from firstRow: Int, to lastRow: Int) -> [CGRect] {
+        guard layout.kind != .offset else {
+            return []
+        }
+        var frames: [CGRect] = []
+        for rowIndex in firstRow ... lastRow {
+            let byteOffset = rowIndex * layout.bytesPerRow
+            let end = min(byteOffset + layout.bytesPerRow, contentManager.provider.byteCount)
+            guard byteOffset < end else {
+                continue
+            }
+            for addedRange in contentManager.provider.addedByteRanges(in: byteOffset ..< end) {
+                guard !addedRange.isEmpty,
+                      let firstCell = cellFrame(ofByteAt: addedRange.lowerBound),
+                      let lastCell = cellFrame(ofByteAt: addedRange.upperBound - 1)
+                else {
+                    continue
+                }
+                frames.append(firstCell.union(lastCell))
+            }
+        }
+        return frames
+    }
+
     // Under the glyphs, so the bytes stay readable. A caret on its own covers one byte, which
     // the caret itself already marks, so only a wider selection is filled.
-    private func drawSelection(from firstRow: Int, to lastRow: Int) {
+    private func drawSelection(from firstRow: Int, to lastRow: Int, addedFrames: [CGRect]) {
         let byteRange = selection.byteRange
         guard !selection.isSingleByte else {
             return
         }
-        (isActiveColumn ? NSColor.selectedTextBackgroundColor : NSColor.unemphasizedSelectedTextBackgroundColor).setFill()
+        let selectionColor = isActiveColumn ? NSColor.selectedTextBackgroundColor : NSColor.unemphasizedSelectedTextBackgroundColor
+        let selectedAddedColor = selectionColor.blended(
+            withFraction: 0.5,
+            of: addedBackgroundColor.withAlphaComponent(1)
+        ) ?? addedBackgroundColor
         for rowIndex in firstRow ... lastRow {
             for frame in selectionFrames(of: byteRange, inRow: rowIndex) {
+                selectionColor.setFill()
                 frame.fill()
+
+                // Use a distinct selection color where selected bytes have been changed.
+                guard addedBackgroundColor.alphaComponent > 0 else {
+                    continue
+                }
+                selectedAddedColor.setFill()
+                for addedFrame in addedFrames {
+                    let intersection = frame.intersection(addedFrame)
+                    if !intersection.isEmpty {
+                        intersection.fill()
+                    }
+                }
             }
         }
     }

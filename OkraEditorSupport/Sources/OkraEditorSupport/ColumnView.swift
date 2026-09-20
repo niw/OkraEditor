@@ -352,15 +352,12 @@ public final class ColumnView: NSView {
             return
         }
 
-        // NOTE: The dirty rect can reach past this view, and filling it would paint over the
-        // column next door. Past the last row it misses this view altogether, and an empty
-        // intersection is `CGRect.null`, whose edges are infinite.
+        // NOTE: The dirty rect can reach past this view. Past the last row it misses this
+        // view altogether, and an empty intersection is `CGRect.null`, whose edges are infinite.
         let rect = dirtyRect.intersection(bounds)
         guard !rect.isEmpty, rowHeight > 0 else {
             return
         }
-        NSColor.textBackgroundColor.setFill()
-        rect.fill()
 
         let firstRow = max(0, Int(rect.minY / rowHeight))
         let lastRow = min(rowCount - 1, Int(rect.maxY / rowHeight))
@@ -450,8 +447,7 @@ public final class ColumnView: NSView {
             return
         }
 
-        NSColor.textBackgroundColor.setFill()
-        frame.fill()
+        frame.fill(using: .clear)
         NSColor.controlAccentColor.withAlphaComponent(0.3).setFill()
         frame.fill()
 
@@ -500,8 +496,7 @@ public final class ColumnView: NSView {
             NSGraphicsContext.restoreGraphicsState()
         }
         frame.clip()
-        NSColor.textBackgroundColor.setFill()
-        frame.fill()
+        frame.fill(using: .clear)
         NSColor.controlAccentColor.withAlphaComponent(0.2).setFill()
         frame.fill()
         text.draw(at: cell.origin)

@@ -48,7 +48,9 @@ extension HexDocumentWindowController: NSUserInterfaceValidations {
     /// Routes Find menu commands to this window's search state.
     @IBAction
     func performFindPanelAction(_ sender: NSMenuItem) {
-        guard let action = NSTextFinder.Action(rawValue: sender.tag) else { return }
+        guard let action = NSTextFinder.Action(rawValue: sender.tag) else {
+            return
+        }
         switch action {
         case .showFindInterface:
             searchState.focusRequest = UUID()
@@ -79,8 +81,12 @@ extension HexDocumentWindowController: NSUserInterfaceValidations {
     /// - Parameter item: The command being validated.
     /// - Returns: Whether the command can be performed.
     func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
-        if item.action == #selector(centerSelectionInVisibleArea(_:)) { return state.byteCount > 0 }
-        guard item.action == #selector(performFindPanelAction(_:)) else { return false }
+        if item.action == #selector(centerSelectionInVisibleArea(_:)) {
+            return state.byteCount > 0
+        }
+        guard item.action == #selector(performFindPanelAction(_:)) else {
+            return false
+        }
         switch NSTextFinder.Action(rawValue: item.tag) {
         case .showFindInterface: return true
         case .nextMatch, .previousMatch: return searchState.pattern != nil

@@ -41,7 +41,7 @@ struct HexDocumentView: View {
                 }
         } detail: {
             HexViewRepresentable()
-                .ignoresSafeArea(.container, edges: .top)  // Specify it to extend content under toolbar.
+                .ignoresSafeArea(.container, edges: .top) // Specify it to extend content under toolbar.
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         ControlGroup {

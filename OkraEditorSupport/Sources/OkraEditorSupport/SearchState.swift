@@ -44,7 +44,8 @@ public final class SearchState {
     }
 
     /// Creates an empty search state.
-    public init() {}
+    public init() {
+    }
 
     /// The bytes represented by the current search input.
     public var pattern: Data? {
@@ -124,9 +125,13 @@ public final class SearchState {
             snapshot.allRanges(of: pattern, in: range, ignoringAsciiCase: ignoringAsciiCase)
         }
         .value
-        guard self.searchID == searchID else { return }
+        guard self.searchID == searchID else {
+            return
+        }
         isSearching = false
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            return
+        }
         matches = found
     }
 
@@ -141,7 +146,9 @@ public final class SearchState {
         searchTask?.cancel()
         let task = Task<Bool?, Never> {
             await search(in: state)
-            guard !Task.isCancelled else { return nil }
+            guard !Task.isCancelled else {
+                return nil
+            }
             let offset = state.selection.byteRange.lowerBound
             let match = forward
                 ? matches.first(where: { $0.lowerBound > offset }) ?? matches.first

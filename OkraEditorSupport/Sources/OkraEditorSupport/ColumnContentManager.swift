@@ -171,7 +171,7 @@ public final class ColumnContentManager: NSTextContentManager {
             )
         }
     }
-    
+
     // The offset column shows no bytes, so nothing in it is coloured.
     private func colorAddedBytes(in attributedString: NSMutableAttributedString, ofRow rowIndex: Int, byteOffset: Int, end: Int) {
         guard layout.kind != .offset, byteOffset < end else {

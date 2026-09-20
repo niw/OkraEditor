@@ -41,7 +41,9 @@ struct SearchView: View {
     /// - Parameter match: The range to preview.
     /// - Returns: A hexadecimal preview.
     private func byteText(of match: Range<Int>) -> String {
-        guard match.lowerBound < state.byteCount else { return "" }
+        guard match.lowerBound < state.byteCount else {
+            return ""
+        }
         let end = min(match.upperBound, match.lowerBound + Self.shownByteCount, state.byteCount)
         let text = state.bytes(in: match.lowerBound ..< end)
             .map { String(format: "%02X", $0) }
@@ -51,7 +53,8 @@ struct SearchView: View {
 
     /// The search input and its options.
     private var fieldView: some View {
-        @Bindable var searchState = searchState
+        @Bindable
+        var searchState = searchState
 
         return VStack {
             HStack(alignment: .firstTextBaseline) {
@@ -158,27 +161,31 @@ struct SearchView: View {
             }
             .onDisappear { isSearchFocused = false }
             .task(id: searchState.focusRequest) {
-                guard searchState.focusRequest != nil else { return }
+                guard searchState.focusRequest != nil else {
+                    return
+                }
                 // Defer focus until SwiftUI has had a chance to reveal the sidebar.
                 await Task.yield()
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled else {
+                    return
+                }
                 isSearchFocused = true
             }
             .scrollEdgeEffectStyle(.hard, for: .top)
-            .onChange(of: searchState.text, { searchState.scheduleSearch(in: state) })
-            .onChange(of: searchState.kind, { searchState.scheduleSearch(in: state) })
-            .onChange(of: searchState.ignoresAsciiCase, { searchState.scheduleSearch(in: state) })
-            .onChange(of: searchState.withinSelection, { searchState.scheduleSearch(in: state) })
+            .onChange(of: searchState.text) { searchState.scheduleSearch(in: state) }
+            .onChange(of: searchState.kind) { searchState.scheduleSearch(in: state) }
+            .onChange(of: searchState.ignoresAsciiCase) { searchState.scheduleSearch(in: state) }
+            .onChange(of: searchState.withinSelection) { searchState.scheduleSearch(in: state) }
     }
 }
 
 private extension SearchState.PatternKind {
     var label: LocalizedStringResource {
         switch self {
-            case .hexadecimal:
-                "Hexadecimal"
-            case .text:
-                "Text"
+        case .hexadecimal:
+            "Hexadecimal"
+        case .text:
+            "Text"
         }
     }
 }

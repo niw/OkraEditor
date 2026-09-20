@@ -21,6 +21,14 @@ public final class ColumnView: NSView {
 
     private var selectionNavigation: NSTextSelectionNavigation
 
+    private var lineHeightMultiple: CGFloat = 1.5
+    
+    /// The vertical offset that centers the text within the row.
+    private var rowTextOffset: CGFloat {
+        let font = contentManager.font
+        return (rowHeight - ceil(font.ascender - font.descender + font.leading)) / 2
+    }
+    
     public private(set) var rowHeight: CGFloat = 0
 
     public private(set) var characterWidth: CGFloat = 0
@@ -166,14 +174,15 @@ public final class ColumnView: NSView {
         return rowIndex * charactersPerLine + characterOffset
     }
 
+    /// Measures the character width and sets the row height as a multiple of the font size.
     // NOTE: The height comes from the font rather than from a laid out row. Every row ends with
     // a line separator, so TextKit puts an empty line fragment after the last one, and where the
     // document is a single row that fragment is measured together with it, giving twice the
-    // height of a row. The font's own line height is what TextKit lays a row out at anyway.
+    // height of a row.
     private func measureRow() {
         let font = contentManager.font
         characterWidth = ("0" as NSString).size(withAttributes: [.font: font]).width
-        rowHeight = ceil(font.ascender - font.descender + font.leading)
+        rowHeight = font.pointSize * lineHeightMultiple
     }
 
     // The rows from `rowIndex` on have to be built again after the document changes. Dropping
@@ -372,7 +381,7 @@ public final class ColumnView: NSView {
             options: [.ensuresLayout]
         ) { layoutFragment in
             let rowIndex = rowIndex(of: layoutFragment)
-            layoutFragment.draw(at: CGPoint(x: 0, y: CGFloat(rowIndex) * rowHeight), in: context)
+            layoutFragment.draw(at: CGPoint(x: 0, y: CGFloat(rowIndex) * rowHeight + rowTextOffset), in: context)
             return rowIndex < lastRow
         }
 
@@ -459,7 +468,7 @@ public final class ColumnView: NSView {
                 .foregroundColor: NSColor.controlAccentColor
             ]
         )
-        .draw(at: frame.origin)
+        .draw(at: CGPoint(x: frame.minX, y: frame.minY + rowTextOffset))
     }
 
     // What an input method is composing. How many bytes it will become is not settled until it
@@ -499,7 +508,7 @@ public final class ColumnView: NSView {
         frame.fill(using: .clear)
         NSColor.controlAccentColor.withAlphaComponent(0.2).setFill()
         frame.fill()
-        text.draw(at: cell.origin)
+        text.draw(at: CGPoint(x: cell.minX, y: cell.minY + rowTextOffset))
     }
 }
 

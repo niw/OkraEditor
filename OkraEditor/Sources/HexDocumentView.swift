@@ -55,7 +55,11 @@ struct HexDocumentView: View {
                     }
 
                     ToolbarItem(placement: .primaryAction) {
-                        Toggle("Insert", systemImage: "text.insert", isOn: $state.isInsertMode)
+                        Picker("Editing Mode", selection: $state.isInsertMode) {
+                            Label("Insert", systemImage: "character.cursor.ibeam").tag(true)
+                            Label("Overwrite", systemImage: "character.textbox").tag(false)
+                        }
+                        .pickerStyle(.segmented)
                     }
                 }
         }

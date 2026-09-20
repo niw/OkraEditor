@@ -23,6 +23,7 @@ struct SearchField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSSearchField {
         let searchField = NSSearchField()
+        searchField.sendsWholeSearchString = true
         searchField.target = context.coordinator
         searchField.action = #selector(Coordinator.submit)
         searchField.delegate = context.coordinator
@@ -31,6 +32,8 @@ struct SearchField: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSSearchField, context: Context) {
+        context.coordinator.onSubmit = onSubmit
+        nsView.placeholderString = String(localized: titleResource)
         if nsView.stringValue != text {
             nsView.stringValue = text
         }
@@ -51,7 +54,7 @@ struct SearchField: NSViewRepresentable {
 
     @MainActor final class Coordinator: NSObject, NSSearchFieldDelegate {
         @Binding private var text: String
-        private var onSubmit: (() -> Void)?
+        var onSubmit: (() -> Void)?
 
         init(text: Binding<String>, onSubmit: (() -> Void)? = nil) {
             self._text = text

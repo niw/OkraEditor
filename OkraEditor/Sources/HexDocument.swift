@@ -7,7 +7,7 @@
 
 import AppKit
 import Foundation
-import OkraEditorSupport
+import OkraEditorCore
 
 // One file, and the reading and writing of it. The bytes and what is done with them belong to
 // `HexDocumentState`, which this owns and hands to its window.

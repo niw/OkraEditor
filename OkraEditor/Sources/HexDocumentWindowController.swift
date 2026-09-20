@@ -7,7 +7,7 @@
 
 import AppKit
 import Foundation
-import OkraEditorSupport
+import OkraEditorCore
 import SwiftUI
 
 // The window one document is shown in. The contents are SwiftUI, hosted here rather than placed

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import OkraEditorSupport
+import OkraEditorCore
 import SwiftUI
 
 struct BookmarkView: View {

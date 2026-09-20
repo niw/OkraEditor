@@ -7,7 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		54EF7457301912F300F09804 /* OkraEditorSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 54EF7456301912F300F09804 /* OkraEditorSupport */; };
+		54CA10FF30604DC300371513 /* OkraEditorKit in Frameworks */ = {isa = PBXBuildFile; productRef = 54CA10FE30604DC300371513 /* OkraEditorKit */; };
+		54EF7457301912F300F09804 /* OkraEditorCore in Frameworks */ = {isa = PBXBuildFile; productRef = 54EF7456301912F300F09804 /* OkraEditorCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,10 +30,11 @@
 
 /* Begin PBXFileReference section */
 		54289B573019C54100BDF25F /* OkraEditorUI.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = OkraEditorUI.xctestplan; sourceTree = "<group>"; };
+		54CA10FD30604CEF00371513 /* OkraEditorKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = OkraEditorKit; sourceTree = "<group>"; };
 		54EED29E3019115800E36039 /* OkraEditor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OkraEditor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		54EED2AB3019115900E36039 /* OkraEditorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OkraEditorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		54EED2B53019115900E36039 /* OkraEditorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OkraEditorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		54EF74363019128500F09804 /* OkraEditorSupport */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = OkraEditorSupport; sourceTree = "<group>"; };
+		54EF74363019128500F09804 /* OkraEditorCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = OkraEditorCore; sourceTree = "<group>"; };
 		54EF7438301912A500F09804 /* OkraEditor.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = OkraEditor.xctestplan; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -71,7 +73,8 @@
 		54EED29B3019115800E36039 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				54EF7457301912F300F09804 /* OkraEditorSupport in Frameworks */,
+				54EF7457301912F300F09804 /* OkraEditorCore in Frameworks */,
+				54CA10FF30604DC300371513 /* OkraEditorKit in Frameworks */,
 			);
 		};
 		54EED2A83019115900E36039 /* Frameworks */ = {
@@ -90,7 +93,8 @@
 		5471B0B4301911D000D70176 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				54EF74363019128500F09804 /* OkraEditorSupport */,
+				54CA10FD30604CEF00371513 /* OkraEditorKit */,
+				54EF74363019128500F09804 /* OkraEditorCore */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -152,7 +156,8 @@
 			);
 			name = OkraEditor;
 			packageProductDependencies = (
-				54EF7456301912F300F09804 /* OkraEditorSupport */,
+				54EF7456301912F300F09804 /* OkraEditorCore */,
+				54CA10FE30604DC300371513 /* OkraEditorKit */,
 			);
 			productName = OkraEditor;
 			productReference = 54EED29E3019115800E36039 /* OkraEditor.app */;
@@ -626,9 +631,13 @@
 /* End XCConfigurationList section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		54EF7456301912F300F09804 /* OkraEditorSupport */ = {
+		54CA10FE30604DC300371513 /* OkraEditorKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = OkraEditorSupport;
+			productName = OkraEditorKit;
+		};
+		54EF7456301912F300F09804 /* OkraEditorCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OkraEditorCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

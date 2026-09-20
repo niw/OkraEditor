@@ -6,7 +6,8 @@
 //
 
 import Foundation
-import OkraEditorSupport
+import OkraEditorCore
+import OkraEditorKit
 import SwiftUI
 import Synchronization
 

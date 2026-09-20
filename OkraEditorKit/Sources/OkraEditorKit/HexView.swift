@@ -1,0 +1,1005 @@
+//
+//  HexView.swift
+//  OkraEditorKit
+//
+//  Created by Yoshimasa Niwa on 7/25/26.
+//
+
+import AppKit
+import Foundation
+import Observation
+import OkraEditorCore
+
+// Holds the three columns side by side and scrolls them together. It draws nothing itself.
+// NOTE: The input method protocol is not isolated to the main actor, while this view is, so the
+// conformance is taken as one written before concurrency was checked. Every call arrives on the
+// main thread, which is where an input method talks to a view.
+public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency NSTextInputClient {
+    private static let columnSpacing: CGFloat = 16
+
+    private let provider: any HexContentProvider
+
+    private var editor: any HexContentEditor? {
+        provider as? any HexContentEditor
+    }
+
+    // The first of the two hexadecimal digits of a byte, once it has been typed.
+    private var pendingNibble: UInt8?
+
+    // What an input method is composing in the character column. It becomes bytes only once the
+    // input method says it is settled.
+    private var markedText: String?
+
+    private let font: NSFont
+
+    // Set to let typing insert bytes instead of replacing the one under the caret. The columns
+    // draw the caret differently in each of the two modes.
+    public var isInsertMode = false {
+        didSet {
+            if isInsertMode != oldValue {
+                updateColumns()
+            }
+        }
+    }
+
+    public private(set) var bytesPerRow: Int
+
+    public var bytesPerGroup: Int
+
+    /// The space between the columns and the edges of the view.
+    public var containerInset: NSEdgeInsets = .init(top: 8, left: 12, bottom: 8, right: 12) {
+        didSet {
+            updateFrameSize()
+            updateColumnsForVisibleWidth()
+        }
+    }
+
+    public let offsetColumnView: ColumnView
+
+    public let hexadecimalColumnView: ColumnView
+
+    public let characterColumnView: ColumnView
+
+    public init(
+        provider: any HexContentProvider,
+        bytesPerRow: Int = 16,
+        bytesPerGroup: Int = 8,
+        font: NSFont = .monospacedSystemFont(ofSize: 0, weight: .regular)
+    ) {
+        self.provider = provider
+        self.font = font
+        self.bytesPerRow = bytesPerRow
+        self.bytesPerGroup = bytesPerGroup
+
+        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount)
+
+        func layout(of kind: ColumnKind) -> ColumnLayout {
+            ColumnLayout(
+                kind: kind,
+                bytesPerRow: bytesPerRow,
+                bytesPerGroup: bytesPerGroup,
+                offsetDigits: offsetDigits
+            )
+        }
+
+        offsetColumnView = ColumnView(
+            provider: provider,
+            layout: layout(of: .offset),
+            font: font,
+            textColor: .secondaryLabelColor
+        )
+        hexadecimalColumnView = ColumnView(
+            provider: provider,
+            layout: layout(of: .hexadecimal),
+            font: font
+        )
+        characterColumnView = ColumnView(
+            provider: provider,
+            layout: layout(of: .character),
+            font: font
+        )
+
+        super.init(frame: .zero)
+
+        addSubview(offsetColumnView)
+        addSubview(hexadecimalColumnView)
+        addSubview(characterColumnView)
+        updateFrameSize()
+
+        observeProvider()
+    }
+
+    // NOTE: The provider is watched rather than asked to call back, so what a view needs from a
+    // document stays a value it can read. Watching costs a turn: a change is drawn on the turn
+    // after the one it was made in.
+    private var observations: [Task<Void, Never>] = []
+
+    private func observeProvider() {
+        let provider = provider
+        observations = [
+            Task { [weak self] in
+                for await change in Observations({ provider.contentsChange }) {
+                    guard let self else {
+                        return
+                    }
+                    reloadContents(from: change.byteOffset)
+                }
+            },
+            Task { [weak self] in
+                for await _ in Observations({ provider.selection }) {
+                    guard let self else {
+                        return
+                    }
+                    selectionDidChange()
+                }
+            }
+        ]
+    }
+
+    isolated deinit {
+        for observation in observations {
+            observation.cancel()
+        }
+    }
+
+    @available(*, unavailable)
+    public required init?(coder: NSCoder) {
+        fatalError()
+    }
+
+    override public var isFlipped: Bool {
+        true
+    }
+
+    // MARK: Accessibility
+
+    override public func accessibilityRole() -> NSAccessibility.Role? {
+        .group
+    }
+
+    override public func accessibilityLabel() -> String? {
+        String(localized: "Hex editor")
+    }
+
+    override public func accessibilityChildren() -> [Any]? {
+        columnViews
+    }
+
+    public var columnViews: [ColumnView] {
+        [offsetColumnView, hexadecimalColumnView, characterColumnView]
+    }
+
+    public var offsetDigits: Int {
+        offsetColumnView.layout.offsetDigits
+    }
+
+    // NOTE: Eight digits stop at 4 GB, so the width comes from the document instead.
+    private static func offsetDigits(forByteCount byteCount: Int) -> Int {
+        var digits = 8
+        var remaining = max(0, byteCount - 1) >> 32
+        while remaining > 0 {
+            digits += 1
+            remaining >>= 4
+        }
+        return digits
+    }
+
+    public var rowHeight: CGFloat {
+        hexadecimalColumnView.rowHeight
+    }
+
+    /// Positions the columns and sizes the view to include the container inset.
+    public func updateFrameSize() {
+        for columnView in columnViews {
+            columnView.updateFrameSize()
+        }
+
+        var x = containerInset.left
+        for columnView in columnViews {
+            columnView.setFrameOrigin(CGPoint(x: x, y: containerInset.top))
+            x = columnView.frame.maxX + Self.columnSpacing
+        }
+
+        setFrameSize(
+            CGSize(
+                width: characterColumnView.frame.maxX + containerInset.right,
+                height: (columnViews.map(\.frame.maxY).max() ?? containerInset.top) + containerInset.bottom
+            )
+        )
+    }
+
+    /// Returns the most bytes a row can hold within the given width, in whole groups.
+    ///
+    /// - Parameter width: The available width, including the container inset.
+    /// - Returns: The number of bytes per row, with a minimum of one group.
+    public func bytesPerRow(fitting width: CGFloat) -> Int {
+        let characterWidth = hexadecimalColumnView.characterWidth
+        guard characterWidth > 0 else {
+            return bytesPerGroup
+        }
+        let spacing = Self.columnSpacing * 2 + containerInset.left + containerInset.right
+        let digits = offsetDigits
+
+        var fitting = bytesPerGroup
+        var candidate = bytesPerGroup
+        while candidate <= 256 {
+            let groupCount = (candidate + bytesPerGroup - 1) / bytesPerGroup
+            let hexadecimalCharacters = 3 * candidate - 1 + groupCount - 1
+            let required = CGFloat(digits + hexadecimalCharacters + candidate) * characterWidth + spacing
+            if required > width {
+                break
+            }
+            fitting = candidate
+            candidate += bytesPerGroup
+        }
+        return fitting
+    }
+
+    /// The byte the topmost visible row starts at.
+    public var topByteOffset: Int {
+        guard rowHeight > 0 else {
+            return 0
+        }
+        return Int(max(0, visibleRect.minY - containerInset.top) / rowHeight) * bytesPerRow
+    }
+
+    /// Puts the row holding the byte at the top of the visible area.
+    ///
+    /// - Parameter byteOffset: The byte offset of the row to reveal.
+    public func scroll(toByteOffset byteOffset: Int) {
+        guard rowHeight > 0, let clipView = superview as? NSClipView else {
+            return
+        }
+        let rowIndex = max(0, byteOffset) / bytesPerRow
+        let rowOrigin = rowIndex == 0 ? 0 : containerInset.top + CGFloat(rowIndex) * rowHeight
+        let y = min(rowOrigin, max(0, frame.height - clipView.bounds.height))
+        clipView.scroll(to: CGPoint(x: clipView.bounds.origin.x, y: y))
+        enclosingScrollView?.reflectScrolledClipView(clipView)
+    }
+
+    public func updateColumnsForVisibleWidth() {
+        guard let clipView = superview as? NSClipView else {
+            return
+        }
+        let fitting = bytesPerRow(fitting: clipView.bounds.width)
+        guard fitting != bytesPerRow else {
+            return
+        }
+
+        // Keep the row that was at the top of the screen at the top of the screen.
+        let topByteOffset = topByteOffset
+        bytesPerRow = fitting
+        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount)
+        for columnView in columnViews {
+            columnView.setLayout(
+                ColumnLayout(
+                    kind: columnView.layout.kind,
+                    bytesPerRow: fitting,
+                    bytesPerGroup: bytesPerGroup,
+                    offsetDigits: offsetDigits,
+                    characterEncoding: columnView.layout.characterEncoding
+                )
+            )
+        }
+        updateFrameSize()
+        scroll(toByteOffset: topByteOffset)
+    }
+
+    // How the character column reads its bytes. Reading them differently means every row of
+    // that column says something else, so they are all built again.
+    public var characterEncoding: CharacterEncoding {
+        get {
+            characterColumnView.layout.characterEncoding
+        }
+        set {
+            guard newValue != characterEncoding else {
+                return
+            }
+            var layout = characterColumnView.layout
+            layout.characterEncoding = newValue
+            characterColumnView.setLayout(layout)
+            characterColumnView.needsDisplay = true
+        }
+    }
+
+    // MARK: Selection
+
+    // What is selected belongs to the provider, so this view reads it as it draws and writes it
+    // as the caret is moved. Anything else that moves it is heard through the provider.
+    public var selection: ByteSelection {
+        provider.selection
+    }
+
+    public private(set) var activeColumnKind: ColumnKind = .hexadecimal
+
+    public var byteColumnViews: [ColumnView] {
+        [hexadecimalColumnView, characterColumnView]
+    }
+
+    private var lastByteOffset: Int {
+        max(0, provider.byteCount - 1)
+    }
+
+    // What the columns are told apart from the selection, which they read for themselves.
+    private func updateColumns() {
+        for columnView in byteColumnViews {
+            columnView.isActiveColumn = columnView.layout.kind == activeColumnKind
+            columnView.pendingNibble = columnView.layout.kind == .hexadecimal ? pendingNibble : nil
+            columnView.markedText = columnView.layout.kind == .character ? markedText : nil
+            columnView.isInsertMode = isInsertMode
+        }
+        for columnView in columnViews {
+            columnView.needsDisplay = true
+        }
+    }
+
+    // Where the selection has been moved to, whoever moved it.
+    private func selectionDidChange() {
+        updateColumns()
+        scrollSelectionIntoView()
+    }
+
+    public func moveHead(to byteOffset: Int, extending: Bool) {
+        restartCaretBlinking()
+        if byteOffset != selection.head {
+            // A half typed byte is abandoned rather than carried to another byte.
+            pendingNibble = nil
+        }
+        var selection = selection
+        selection.move(to: min(max(0, byteOffset), lastByteOffset), extending: extending)
+        provider.selection = selection
+    }
+
+    public func select(byteRange: Range<Int>) {
+        provider.selection = ByteSelection(
+            anchor: byteRange.lowerBound,
+            head: max(byteRange.lowerBound, byteRange.upperBound - 1)
+        )
+    }
+
+    // NOTE: A selection already on screen is only nudged into full view, while one off screen
+    // has its row put at the top. That way an address typed somewhere else, or a hit found far
+    // away, lands somewhere the reader can take in, without the view being told who moved it.
+    public func scrollSelectionIntoView() {
+        let columnView = activeColumnKind == .character ? characterColumnView : hexadecimalColumnView
+        guard let cell = columnView.cellFrame(ofByteAt: selection.head) else {
+            return
+        }
+        let frame = convert(cell, from: columnView)
+        if visibleRect.intersects(frame) {
+            scrollToVisible(frame)
+        } else {
+            scroll(toByteOffset: selection.head)
+        }
+    }
+
+    // MARK: Mouse
+
+    private func byteOffset(at point: CGPoint) -> (kind: ColumnKind, byteOffset: Int)? {
+        for columnView in byteColumnViews {
+            let pointInColumn = convert(point, to: columnView)
+            // A click past the last cell of a row still belongs to that column's row.
+            guard pointInColumn.x >= -Self.columnSpacing / 2, pointInColumn.x < columnView.bounds.width + Self.columnSpacing / 2 else {
+                continue
+            }
+            if let byteOffset = columnView.byteOffset(at: pointInColumn) {
+                return (columnView.layout.kind, byteOffset)
+            }
+        }
+        return nil
+    }
+
+    override public func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        discardPendingNibble()
+        discardMarkedText()
+
+        let point = convert(event.locationInWindow, from: nil)
+        guard let hit = byteOffset(at: point) else {
+            return
+        }
+        activeColumnKind = hit.kind
+        moveHead(to: hit.byteOffset, extending: event.modifierFlags.contains(.shift))
+    }
+
+    override public func mouseDragged(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        guard let hit = byteOffset(at: point) else {
+            return
+        }
+        moveHead(to: hit.byteOffset, extending: true)
+    }
+
+    // MARK: Keyboard
+
+    override public var acceptsFirstResponder: Bool {
+        true
+    }
+
+    override public func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        updateColumns()
+        restartCaretBlinking()
+        return became
+    }
+
+    override public func resignFirstResponder() -> Bool {
+        caretTimer?.invalidate()
+        caretTimer = nil
+        isCaretHidden = false
+        // Neither a half typed byte nor a composition reached the document, so dropping them
+        // leaves no trace.
+        discardPendingNibble()
+        discardMarkedText()
+        return super.resignFirstResponder()
+    }
+
+    private func discardPendingNibble() {
+        guard pendingNibble != nil else {
+            return
+        }
+        pendingNibble = nil
+        updateColumns()
+    }
+
+    override public func cancelOperation(_ sender: Any?) {
+        discardPendingNibble()
+        discardMarkedText()
+    }
+
+    // NOTE: In the character column the keystroke goes to the input method first, so that a
+    // character which takes several keys to compose can be typed at all. The hexadecimal column
+    // is not given to it: with an input method running, "a" would begin a composition rather
+    // than be the digit it is there.
+    override public func keyDown(with event: NSEvent) {
+        if activeColumnKind == .character, !event.modifierFlags.contains(.command) {
+            if inputContext?.handleEvent(event) == true {
+                return
+            }
+            interpretKeyEvents([event])
+            return
+        }
+        if !event.modifierFlags.contains(.command), insert(event: event) {
+            return
+        }
+        interpretKeyEvents([event])
+    }
+
+    private func discardMarkedText() {
+        guard markedText != nil else {
+            return
+        }
+        markedText = nil
+        inputContext?.discardMarkedText()
+        updateColumns()
+    }
+
+    // MARK: Copying
+
+    // NOTE: The bytes go on the pasteboard as their own type as well as text, so a round trip
+    // between two of these windows keeps the bytes exactly, while other applications still get
+    // something readable.
+    public static let byteRangePasteboardType = NSPasteboard.PasteboardType("at.niw.OkraEditor.bytes")
+
+    // What is selected, as far as the document actually reaches. A caret in an empty document
+    // selects nothing, and nothing is what replacing it replaces.
+    private var selectedByteRange: Range<Int> {
+        selection.byteRange.clamped(to: 0 ..< max(0, provider.byteCount))
+    }
+
+    private var selectedBytes: Data {
+        let range = selectedByteRange
+        return range.isEmpty ? Data() : provider.bytes(in: range)
+    }
+
+    @objc
+    public func copy(_ sender: Any?) {
+        let bytes = selectedBytes
+        guard !bytes.isEmpty else {
+            return
+        }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setData(bytes, forType: Self.byteRangePasteboardType)
+        pasteboard.setString(
+            bytes.map { String(format: "%02X", $0) }.joined(separator: " "),
+            forType: .string
+        )
+    }
+
+    @objc
+    public func cut(_ sender: Any?) {
+        copy(sender)
+        deleteForward(sender)
+    }
+
+    // Text pasted from elsewhere is read as hexadecimal digits, which is what a hexadecimal
+    // editor puts on the pasteboard in the first place.
+    private func pasteboardBytes() -> Data? {
+        let pasteboard = NSPasteboard.general
+        if let bytes = pasteboard.data(forType: Self.byteRangePasteboardType) {
+            return bytes
+        }
+        guard let text = pasteboard.string(forType: .string) else {
+            return nil
+        }
+        var bytes = Data()
+        var nibbles: [UInt8] = []
+        for scalar in text.unicodeScalars {
+            guard let digit = scalar.hexadecimalDigitValue else {
+                continue
+            }
+            nibbles.append(digit)
+            if nibbles.count == 2 {
+                bytes.append(nibbles[0] << 4 | nibbles[1])
+                nibbles.removeAll()
+            }
+        }
+        return bytes.isEmpty ? nil : bytes
+    }
+
+    @objc
+    public func paste(_ sender: Any?) {
+        guard let bytes = pasteboardBytes() else {
+            return
+        }
+        pendingNibble = nil
+        let range = isInsertMode ? selection.head ..< selection.head : selectedByteRange
+        replaceBytes(in: range, with: bytes)
+        moveHead(to: range.lowerBound + bytes.count - 1, extending: false)
+    }
+
+    // MARK: Caret
+
+    private var caretTimer: Timer?
+
+    private var isCaretHidden = false {
+        didSet {
+            for columnView in byteColumnViews {
+                columnView.isCaretHidden = isCaretHidden
+            }
+        }
+    }
+
+    // The caret only blinks while this view takes input, and it shows solid for a moment after
+    // every keystroke so that typing does not fight the blink.
+    private func restartCaretBlinking() {
+        caretTimer?.invalidate()
+        isCaretHidden = false
+
+        guard window?.firstResponder === self else {
+            caretTimer = nil
+            return
+        }
+        caretTimer = Timer.scheduledTimer(withTimeInterval: 0.56, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.isCaretHidden.toggle()
+            }
+        }
+    }
+
+    // MARK: Undo
+
+    // NOTE: The Undo and Redo menu items target the first responder with `undo:` and `redo:`.
+    // Nothing else in this view's responder chain answers them, so the menu stays disabled
+    // unless the view does.
+    @objc
+    public func undo(_ sender: Any?) {
+        undoManager?.undo()
+    }
+
+    @objc
+    public func redo(_ sender: Any?) {
+        undoManager?.redo()
+    }
+
+    public func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        switch item.action {
+        case #selector(undo(_:)):
+            undoManager?.canUndo == true
+        case #selector(redo(_:)):
+            undoManager?.canRedo == true
+        case #selector(copy(_:)), #selector(cut(_:)):
+            provider.byteCount > 0
+        case #selector(paste(_:)):
+            pasteboardBytes() != nil
+        default:
+            true
+        }
+    }
+
+    // MARK: Editing
+
+    // Reads the rows again from `byteOffset` on. Everything before it sits where it did and
+    // says what it did, so those rows are kept.
+    public func reloadContents(from byteOffset: Int = 0) {
+        updateOffsetDigits()
+        for columnView in columnViews {
+            columnView.reloadRows(from: max(0, byteOffset) / bytesPerRow)
+        }
+        updateFrameSize()
+        updateColumns()
+    }
+
+    // A document that has grown may need another digit to give an address in.
+    private func updateOffsetDigits() {
+        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount)
+        guard offsetDigits != self.offsetDigits else {
+            return
+        }
+        var layout = offsetColumnView.layout
+        layout.offsetDigits = offsetDigits
+        offsetColumnView.setLayout(layout)
+    }
+
+    private func replaceBytes(in range: Range<Int>, with bytes: Data) {
+        editor?.replaceBytes(in: range, with: bytes, undoManager: undoManager)
+    }
+
+    // A keystroke's worth of typing. Returns false for anything that is not to be written,
+    // which leaves it to the standard key bindings.
+    //
+    // NOTE: The hexadecimal column reads the keystroke without its modifiers, where a shifted
+    // key still gives its digit. The character column reads it with them, since what is written
+    // there is the character the keystroke actually makes.
+    private func insert(event: NSEvent) -> Bool {
+        guard editor != nil else {
+            return false
+        }
+        switch activeColumnKind {
+        case .offset:
+            return false
+        case .hexadecimal:
+            guard let characters = event.charactersIgnoringModifiers else {
+                return false
+            }
+            return insertHexadecimal(characters)
+        case .character:
+            guard let characters = event.characters else {
+                return false
+            }
+            return insertCharacters(characters)
+        }
+    }
+
+    private func insertHexadecimal(_ characters: String) -> Bool {
+        guard let character = characters.unicodeScalars.first,
+              characters.unicodeScalars.count == 1,
+              let digit = character.hexadecimalDigitValue
+        else {
+            return false
+        }
+        if let highNibble = pendingNibble {
+            pendingNibble = nil
+            write(byte: highNibble << 4 | digit, in: replacementRange(), advancing: true)
+        } else {
+            // NOTE: The document is left alone until the byte is whole, so typing one byte
+            // is one step to undo. Until then the digit is only drawn.
+            pendingNibble = digit
+            updateColumns()
+        }
+        return true
+    }
+
+    // What is typed is spelled in the reading the column is showing, so a character can take
+    // more or fewer bytes than the one it replaces.
+    private func insertCharacters(_ characters: String) -> Bool {
+        guard let bytes = characterEncoding.bytes(of: characters), !bytes.isEmpty else {
+            return false
+        }
+        pendingNibble = nil
+        let range = characterReplacementRange()
+        replaceBytes(in: range, with: bytes)
+        moveHead(to: range.lowerBound + bytes.count, extending: false)
+        return true
+    }
+
+    // What a freshly typed byte lands on: nothing when inserting, otherwise the byte under the
+    // caret or the whole selection.
+    private func replacementRange() -> Range<Int> {
+        let head = selection.head
+        if isInsertMode {
+            return head ..< head
+        }
+        return selectedByteRange
+    }
+
+    // The same, except that a typed character replaces the whole character the caret sits in
+    // rather than the one byte under it.
+    private func characterReplacementRange() -> Range<Int> {
+        let head = selection.head
+        if isInsertMode {
+            return head ..< head
+        }
+        return selection.isSingleByte ? characterByteRange(containing: head) : selectedByteRange
+    }
+
+    // The bytes of the character the caret sits in, wherever within it the caret is.
+    private func characterByteRange(containing byteOffset: Int) -> Range<Int> {
+        let byteCount = provider.byteCount
+        let encoding = characterEncoding
+        let context = encoding.maximumByteCount - 1
+        guard context > 0, byteOffset < byteCount else {
+            return byteOffset ..< min(byteOffset + 1, byteCount)
+        }
+
+        let windowStart = max(0, byteOffset - context)
+        let windowEnd = min(byteCount, byteOffset + encoding.maximumByteCount)
+        let window = provider.bytes(in: windowStart ..< windowEnd)
+        let start = encoding.characterStart(at: byteOffset - windowStart, in: window)
+        let character = encoding.character(at: start, in: window)
+        let end = min(byteCount, windowStart + start + max(1, character.byteCount))
+        return (windowStart + start) ..< end
+    }
+
+    private func write(byte: UInt8, in range: Range<Int>, advancing: Bool) {
+        replaceBytes(in: range, with: Data([byte]))
+        moveHead(to: range.lowerBound + (advancing ? 1 : 0), extending: false)
+    }
+
+    override public func deleteBackward(_ sender: Any?) {
+        pendingNibble = nil
+        let range = selection.isSingleByte
+            ? max(0, selection.head - 1) ..< selection.head
+            : selection.byteRange
+        guard !range.isEmpty else {
+            return
+        }
+        replaceBytes(in: range, with: Data())
+        moveHead(to: range.lowerBound, extending: false)
+    }
+
+    override public func deleteForward(_ sender: Any?) {
+        pendingNibble = nil
+        let range = selection.isSingleByte
+            ? selection.head ..< min(provider.byteCount, selection.head + 1)
+            : selection.byteRange
+        guard !range.isEmpty else {
+            return
+        }
+        replaceBytes(in: range, with: Data())
+        moveHead(to: range.lowerBound, extending: false)
+    }
+
+    private func moveHead(by byteCount: Int, extending: Bool) {
+        moveHead(to: selection.head + byteCount, extending: extending)
+    }
+
+    private var activeColumnView: ColumnView {
+        activeColumnKind == .character ? characterColumnView : hexadecimalColumnView
+    }
+
+    // NOTE: A step is asked of the active column, whose data source segments the row by byte
+    // rather than by character. Character granularity would stop between the two digits of a
+    // byte in the hexadecimal column.
+    private func moveHead(
+        direction: NSTextSelectionNavigation.Direction,
+        destination: NSTextSelectionNavigation.Destination,
+        extending: Bool,
+        fallback: Int
+    ) {
+        let moved = activeColumnView.byteOffset(
+            movingFrom: selection.head,
+            direction: direction,
+            destination: destination
+        )
+        moveHead(to: moved ?? fallback, extending: extending)
+    }
+
+    override public func moveForward(_ sender: Any?) {
+        moveRight(sender)
+    }
+
+    override public func moveBackward(_ sender: Any?) {
+        moveLeft(sender)
+    }
+
+    override public func moveLeft(_ sender: Any?) {
+        moveHead(direction: .left, destination: .character, extending: false, fallback: selection.head - 1)
+    }
+
+    override public func moveRight(_ sender: Any?) {
+        moveHead(direction: .right, destination: .character, extending: false, fallback: selection.head + 1)
+    }
+
+    override public func moveUp(_ sender: Any?) {
+        moveHead(direction: .up, destination: .character, extending: false, fallback: selection.head - bytesPerRow)
+    }
+
+    override public func moveDown(_ sender: Any?) {
+        moveHead(direction: .down, destination: .character, extending: false, fallback: selection.head + bytesPerRow)
+    }
+
+    override public func moveLeftAndModifySelection(_ sender: Any?) {
+        moveHead(direction: .left, destination: .character, extending: true, fallback: selection.head - 1)
+    }
+
+    override public func moveRightAndModifySelection(_ sender: Any?) {
+        moveHead(direction: .right, destination: .character, extending: true, fallback: selection.head + 1)
+    }
+
+    override public func moveUpAndModifySelection(_ sender: Any?) {
+        moveHead(direction: .up, destination: .character, extending: true, fallback: selection.head - bytesPerRow)
+    }
+
+    override public func moveDownAndModifySelection(_ sender: Any?) {
+        moveHead(direction: .down, destination: .character, extending: true, fallback: selection.head + bytesPerRow)
+    }
+
+    override public func moveToBeginningOfLine(_ sender: Any?) {
+        moveHead(
+            direction: .left,
+            destination: .line,
+            extending: false,
+            fallback: selection.head - selection.head % bytesPerRow
+        )
+    }
+
+    override public func moveToEndOfLine(_ sender: Any?) {
+        moveHead(
+            direction: .right,
+            destination: .line,
+            extending: false,
+            fallback: selection.head - selection.head % bytesPerRow + bytesPerRow - 1
+        )
+    }
+
+    override public func moveToBeginningOfDocument(_ sender: Any?) {
+        moveHead(to: 0, extending: false)
+    }
+
+    override public func moveToEndOfDocument(_ sender: Any?) {
+        moveHead(to: lastByteOffset, extending: false)
+    }
+
+    private var bytesPerVisibleHeight: Int {
+        guard rowHeight > 0 else {
+            return bytesPerRow
+        }
+        return max(1, Int(visibleRect.height / rowHeight)) * bytesPerRow
+    }
+
+    override public func pageUp(_ sender: Any?) {
+        moveHead(by: -bytesPerVisibleHeight, extending: false)
+    }
+
+    override public func pageDown(_ sender: Any?) {
+        moveHead(by: bytesPerVisibleHeight, extending: false)
+    }
+
+    override public func selectAll(_ sender: Any?) {
+        select(byteRange: 0 ..< provider.byteCount)
+    }
+
+    // Tab moves between the two byte columns, keeping the caret on the same byte.
+    override public func insertTab(_ sender: Any?) {
+        discardMarkedText()
+        pendingNibble = nil
+        activeColumnKind = activeColumnKind == .hexadecimal ? .character : .hexadecimal
+        updateColumns()
+    }
+
+    override public func insertBacktab(_ sender: Any?) {
+        insertTab(sender)
+    }
+
+    // Rows are drawn where they are, so scrolling exposes rows that were never drawn.
+    override public func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+
+        guard let clipView = superview as? NSClipView else {
+            return
+        }
+        clipView.postsBoundsChangedNotifications = true
+        clipView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(clipViewBoundsDidChange(_:)),
+            name: NSView.boundsDidChangeNotification,
+            object: clipView
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(clipViewFrameDidChange(_:)),
+            name: NSView.frameDidChangeNotification,
+            object: clipView
+        )
+        updateColumnsForVisibleWidth()
+    }
+
+    @objc
+    private func clipViewBoundsDidChange(_ notification: Notification) {
+        for columnView in columnViews {
+            columnView.forgetRowsIfNeeded()
+            columnView.needsDisplay = true
+        }
+    }
+
+    @objc
+    private func clipViewFrameDidChange(_ notification: Notification) {
+        updateColumnsForVisibleWidth()
+    }
+}
+
+// What an input method needs from the character column.
+//
+// NOTE: Positions here are byte offsets of the document, since that is what this view selects
+// in. The composition being built is not one of them: it is not bytes at all until the input
+// method settles it, and only then does it reach the document.
+extension HexView {
+    private static func text(of string: Any) -> String? {
+        switch string {
+        case let string as NSAttributedString:
+            string.string
+        case let string as String:
+            string
+        default:
+            nil
+        }
+    }
+
+    public func insertText(_ string: Any, replacementRange: NSRange) {
+        let text = Self.text(of: string)
+        markedText = nil
+        updateColumns()
+
+        guard activeColumnKind == .character, let text, !text.isEmpty else {
+            return
+        }
+        _ = insertCharacters(text)
+    }
+
+    public func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        let text = Self.text(of: string) ?? ""
+        markedText = text.isEmpty ? nil : text
+        updateColumns()
+    }
+
+    public func unmarkText() {
+        markedText = nil
+        updateColumns()
+    }
+
+    public func hasMarkedText() -> Bool {
+        markedText != nil
+    }
+
+    public func selectedRange() -> NSRange {
+        let byteRange = selection.byteRange
+        return NSRange(location: byteRange.lowerBound, length: byteRange.count)
+    }
+
+    // The composition sits at the caret and takes no bytes of the document yet.
+    public func markedRange() -> NSRange {
+        markedText == nil ? NSRange(location: NSNotFound, length: 0) : NSRange(location: selection.head, length: 0)
+    }
+
+    public func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? {
+        nil
+    }
+
+    public func validAttributesForMarkedText() -> [NSAttributedString.Key] {
+        []
+    }
+
+    // Where the list of candidates is put. Without this it appears in a corner of the screen
+    // rather than beside what is being typed.
+    public func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
+        guard let cell = characterColumnView.cellFrame(ofByteAt: selection.head) else {
+            return .zero
+        }
+        let frame = convert(cell, from: characterColumnView)
+        guard let window else {
+            return frame
+        }
+        return window.convertToScreen(convert(frame, to: nil))
+    }
+
+    public func characterIndex(for point: NSPoint) -> Int {
+        guard let window else {
+            return NSNotFound
+        }
+        let inView = convert(window.convertPoint(fromScreen: point), from: nil)
+        return byteOffset(at: inView)?.byteOffset ?? NSNotFound
+    }
+}

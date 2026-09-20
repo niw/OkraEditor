@@ -21,9 +21,16 @@
     },
     {
       "target" : {
-        "containerPath" : "container:OkraEditorSupport",
-        "identifier" : "OkraEditorSupportTests",
-        "name" : "OkraEditorSupportTests"
+        "containerPath" : "container:OkraEditorKit",
+        "identifier" : "OkraEditorKitTests",
+        "name" : "OkraEditorKitTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:OkraEditorCore",
+        "identifier" : "OkraEditorCoreTests",
+        "name" : "OkraEditorCoreTests"
       }
     }
   ],

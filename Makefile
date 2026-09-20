@@ -1,3 +1,3 @@
 .PHONY: format
 format:
-	swiftformat OkraEditor OkraEditorTests OkraEditorUITests OkraEditorSupport
+	swiftformat OkraEditor OkraEditorTests OkraEditorUITests OkraEditorCore OkraEditorKit

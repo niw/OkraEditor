@@ -5,7 +5,7 @@
 //  Created by 1024jp on 9/19/26.
 //
 
-import OkraEditorSupport
+import OkraEditorCore
 import SwiftUI
 
 struct AddressField: View {

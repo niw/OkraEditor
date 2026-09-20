@@ -7,7 +7,7 @@
 
 import AppKit
 import Foundation
-import OkraEditorSupport
+import OkraEditorCore
 import Testing
 @testable
 import OkraEditor

@@ -17,7 +17,7 @@ public enum ByteOrder: String, Sendable, CaseIterable, Identifiable {
         rawValue
     }
 
-    public var label: String {
+    public var label: LocalizedStringResource {
         switch self {
         case .little:
             "Little"

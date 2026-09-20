@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ASCII" : {
+
+    },
+    "Big" : {
+
+    },
+    "Bytes as %@" : {
+
+    },
+    "Bytes in hexadecimal" : {
+
+    },
+    "Dec" : {
+
+    },
+    "Hex" : {
+
+    },
+    "Hex editor" : {
+
+    },
+    "Little" : {
+
+    },
+    "Offsets" : {
+
+    },
+    "UTF-8" : {
+
+    }
+  },
+  "version" : "1.0"
+}

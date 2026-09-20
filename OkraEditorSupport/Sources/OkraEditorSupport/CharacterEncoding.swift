@@ -19,7 +19,7 @@ public enum CharacterEncoding: String, Sendable, CaseIterable, Identifiable {
         rawValue
     }
 
-    public var label: String {
+    public var label: LocalizedStringResource {
         switch self {
         case .ascii:
             "ASCII"

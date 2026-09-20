@@ -5,6 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "OkraEditorSupport",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v27)
     ],

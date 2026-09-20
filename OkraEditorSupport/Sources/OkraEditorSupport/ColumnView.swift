@@ -523,11 +523,11 @@ extension ColumnView {
     override public func accessibilityLabel() -> String? {
         switch layout.kind {
         case .offset:
-            "Offsets"
+            String(localized: "Offsets")
         case .hexadecimal:
-            "Bytes in hexadecimal"
+            String(localized: "Bytes in hexadecimal")
         case .character:
-            "Bytes as \(layout.characterEncoding.label)"
+            String(localized: "Bytes as \(layout.characterEncoding.label)")
         }
     }
 

@@ -1,6 +1,6 @@
 //
 //  Settings.swift
-//  OkraEditor
+//  OkraEditorSupport
 //
 //  Created by Yoshimasa Niwa on 8/2/26.
 //
@@ -9,7 +9,7 @@ import AppKit
 import Foundation
 import SwiftUI
 
-protocol SettingsItem: RawRepresentable<String>, CaseIterable {
+public protocol SettingsItem: RawRepresentable<String>, CaseIterable {
     var label: String { get }
     @MainActor
     var image: NSImage? { get }
@@ -68,8 +68,8 @@ private final class SettingsWindow: NSWindow {
     }
 }
 
-final class SettingsWindowController<Item: SettingsItem>: NSWindowController {
-    init(of _: Item.Type, filter: ((Item) -> Bool)? = nil, modifyItemView: ((any View) -> any View)? = nil) {
+public final class SettingsWindowController<Item: SettingsItem>: NSWindowController {
+    public init(of _: Item.Type, filter: ((Item) -> Bool)? = nil, modifyItemView: ((any View) -> any View)? = nil) {
         let controller = SettingsTabViewController()
 
         let cases = filter.map { f in Item.allCases.filter(f) } ?? Array(Item.allCases)

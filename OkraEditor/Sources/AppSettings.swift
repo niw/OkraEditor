@@ -7,6 +7,7 @@
 
 import AppKit
 import Foundation
+import OkraEditorSupport
 import SwiftUI
 
 enum AppSettingsItem: String, SettingsItem {

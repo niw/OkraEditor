@@ -29,7 +29,13 @@
     "Address" : {
 
     },
+    "ASCII" : {
+
+    },
     "Back" : {
+
+    },
+    "Big" : {
 
     },
     "Bookmarks" : {
@@ -42,6 +48,9 @@
 
     },
     "Column shows" : {
+
+    },
+    "Dec" : {
 
     },
     "Delete Bookmark" : {
@@ -57,6 +66,9 @@
 
     },
     "General" : {
+
+    },
+    "Hex" : {
 
     },
     "Hexadecimal" : {
@@ -81,6 +93,9 @@
 
     },
     "Int32" : {
+
+    },
+    "Little" : {
 
     },
     "No Bookmarks" : {

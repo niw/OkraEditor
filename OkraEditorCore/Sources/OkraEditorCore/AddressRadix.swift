@@ -17,15 +17,6 @@ public enum AddressRadix: String, Sendable, CaseIterable, Identifiable {
         rawValue
     }
 
-    public var label: LocalizedStringResource {
-        switch self {
-        case .hexadecimal:
-            "Hex"
-        case .decimal:
-            "Dec"
-        }
-    }
-
     public func text(of byteOffset: Int) -> String {
         switch self {
         case .hexadecimal:

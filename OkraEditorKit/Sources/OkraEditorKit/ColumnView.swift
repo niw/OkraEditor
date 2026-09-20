@@ -537,7 +537,12 @@ extension ColumnView {
         case .hexadecimal:
             String(localized: "Bytes in hexadecimal")
         case .character:
-            String(localized: "Bytes as \(layout.characterEncoding.label)")
+            switch layout.characterEncoding {
+            case .ascii:
+                String(localized: "Bytes as ASCII")
+            case .utf8:
+                String(localized: "Bytes as UTF-8")
+            }
         }
     }
 

@@ -19,15 +19,6 @@ public enum CharacterEncoding: String, Sendable, CaseIterable, Identifiable {
         rawValue
     }
 
-    public var label: LocalizedStringResource {
-        switch self {
-        case .ascii:
-            "ASCII"
-        case .utf8:
-            "UTF-8"
-        }
-    }
-
     public var maximumByteCount: Int {
         switch self {
         case .ascii:

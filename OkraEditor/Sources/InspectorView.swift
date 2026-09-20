@@ -97,6 +97,39 @@ struct InspectorView: View {
     }
 }
 
+private extension AddressRadix {
+    var label: LocalizedStringResource {
+        switch self {
+        case .hexadecimal:
+            "Hex"
+        case .decimal:
+            "Dec"
+        }
+    }
+}
+
+private extension ByteOrder {
+    var label: LocalizedStringResource {
+        switch self {
+        case .little:
+            "Little"
+        case .big:
+            "Big"
+        }
+    }
+}
+
+private extension CharacterEncoding {
+    var label: LocalizedStringResource {
+        switch self {
+        case .ascii:
+            "ASCII"
+        case .utf8:
+            "UTF-8"
+        }
+    }
+}
+
 #Preview {
     InspectorView()
         .environment(HexDocumentState())

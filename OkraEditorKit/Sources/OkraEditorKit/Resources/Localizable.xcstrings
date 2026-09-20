@@ -1,7 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Bytes as %@" : {
+    "Bytes as ASCII" : {
+
+    },
+    "Bytes as UTF-8" : {
 
     },
     "Bytes in hexadecimal" : {

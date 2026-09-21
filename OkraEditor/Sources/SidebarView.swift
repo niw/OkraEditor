@@ -14,10 +14,10 @@ struct SidebarView: View {
     private var searchState
 
     @State
-    private var tab: Tab = .search
+    private var tab: Tab = .find
 
     enum Tab: String, CaseIterable, Identifiable {
-        case search
+        case find
         case bookmarks
 
         var id: String {
@@ -26,8 +26,8 @@ struct SidebarView: View {
 
         var label: LocalizedStringResource {
             switch self {
-            case .search:
-                "Search"
+            case .find:
+                "Find"
             case .bookmarks:
                 "Bookmarks"
             }
@@ -35,7 +35,7 @@ struct SidebarView: View {
 
         var systemImage: String {
             switch self {
-            case .search:
+            case .find:
                 "magnifyingglass"
             case .bookmarks:
                 "bookmark"
@@ -46,19 +46,20 @@ struct SidebarView: View {
     var body: some View {
         Group {
             switch tab {
-            case .search:
-                SearchView()
+            case .find:
+                FindView()
             case .bookmarks:
                 BookmarkView()
             }
         }
         .onChange(of: searchState.focusRequest) {
-            tab = .search
+            tab = .find
         }
         .safeAreaInset(edge: .top) {
             Picker("Pane", selection: $tab) {
                 ForEach(Tab.allCases) { tab in
                     Label(tab.label, systemImage: tab.systemImage)
+                        .help("Show the \(tab.label) pane")
                         .tag(tab)
                 }
             }

@@ -1,5 +1,5 @@
 //
-//  SearchView.swift
+//  FindView.swift
 //  OkraEditor
 //
 //  Created by Yoshimasa Niwa on 8/2/26.
@@ -10,7 +10,7 @@ import Foundation
 import OkraEditorCore
 import SwiftUI
 
-struct SearchView: View {
+struct FindView: View {
     var body: some View {
         SearchMatchListView()
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -232,7 +232,7 @@ private extension SearchState.PatternKind {
 }
 
 #Preview {
-    SearchView()
+    FindView()
         .environment(HexDocumentState())
         .environment(SearchState())
         .frame(width: 260, height: 420)

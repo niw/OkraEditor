@@ -119,9 +119,6 @@
     "Radix" : {
 
     },
-    "Search" : {
-
-    },
     "Searching…" : {
 
     },
@@ -129,6 +126,9 @@
 
     },
     "Selection" : {
+
+    },
+    "Show the %@ pane" : {
 
     },
     "Sidebar" : {

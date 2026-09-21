@@ -13,22 +13,37 @@ struct BookmarkView: View {
     @Environment(HexDocumentState.self)
     private var state
 
+    var body: some View {
+        BookmarkListView()
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Button {
+                        state.addBookmark(byteRange: state.selection.byteRange)
+                    } label: {
+                        Label("Add Bookmark", systemImage: "plus")
+                            .padding(4)
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+
+                    Spacer()
+                }
+                .padding(6)
+            }
+    }
+}
+
+private struct BookmarkListView: View {
+    @Environment(HexDocumentState.self)
+    private var state
+
     @State
     private var selection: Set<Bookmark.ID> = []
 
-    private var bookmarkList: some View {
+    var body: some View {
         List(state.bookmarks, selection: $selection) { bookmark in
-            Label {
-                Text(state.addressRadix.text(of: bookmark.byteRange.lowerBound))
-                Spacer()
-                Text(Int64(bookmark.byteRange.count), format: .byteCount(style: .binary))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            } icon: {
-                Image(systemName: "bookmark")
-                    .symbolVariant(.fill)
-            }
-            .monospacedDigit()
+            BookmarkRowView(byteRange: bookmark.byteRange)
         }
         .overlay {
             if state.bookmarks.isEmpty {
@@ -47,31 +62,34 @@ struct BookmarkView: View {
             .disabled(selection.isEmpty)
         }
         .onChange(of: selection) { _, newValue in
-            guard let bookmark = state.bookmarks.first(where: { newValue.contains($0.id) }) else {
+            guard !newValue.isEmpty,
+                  let bookmark = state.bookmarks.first(where: { newValue.contains($0.id) })
+            else {
                 return
             }
             state.select(byteRange: bookmark.byteRange)
         }
     }
+}
+
+private struct BookmarkRowView: View {
+    @Environment(HexDocumentState.self)
+    private var state
+
+    let byteRange: Range<Int>
 
     var body: some View {
-        bookmarkList
-            .safeAreaInset(edge: .bottom) {
-                HStack {
-                    Button {
-                        state.addBookmark(byteRange: state.selection.byteRange)
-                    } label: {
-                        Label("Add Bookmark", systemImage: "plus")
-                            .padding(4)
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-
-                    Spacer()
-                }
-                .padding(6)
-            }
+        Label {
+            Text(state.addressRadix.text(of: byteRange.lowerBound))
+            Spacer()
+            Text(Int64(byteRange.count), format: .byteCount(style: .binary))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        } icon: {
+            Image(systemName: "bookmark")
+                .symbolVariant(.fill)
+        }
+        .monospacedDigit()
     }
 }
 

@@ -28,9 +28,10 @@ struct HexDocumentView: View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260)
-                .toolbar {
+                .toolbar(id: "document") {
                     ToolbarSpacer(.flexible)
-                    ToolbarItemGroup {
+                        .customizationBehavior(.disabled)
+                    ToolbarItem(id: "sidebar") {
                         Button("Sidebar", systemImage: "sidebar.leading") {
                             columnVisibility = switch columnVisibility {
                             case .detailOnly:
@@ -41,12 +42,13 @@ struct HexDocumentView: View {
                         }
                         .help((columnVisibility != .detailOnly) ? "Hide the Sidebar" : "Show the Sidebar")
                     }
+                    .customizationBehavior(.disabled)
                 }
         } detail: {
             HexViewRepresentable()
                 .ignoresSafeArea(.container, edges: .top) // Specify it to extend content under toolbar.
-                .toolbar {
-                    ToolbarItem(placement: .navigation) {
+                .toolbar(id: "document") {
+                    ToolbarItem(id: "navigation", placement: .navigation) {
                         ControlGroup("Back/Forward") {
                             Button("Back", systemImage: "chevron.backward") {
                             }
@@ -57,7 +59,7 @@ struct HexDocumentView: View {
                         .controlGroupStyle(.navigation)
                     }
 
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(id: "editingMode", placement: .primaryAction) {
                         Picker("Insert/Overwrite", selection: $state.isInsertMode) {
                             Label("Insert", systemImage: "character.cursor.ibeam").tag(true)
                             Label("Overwrite", systemImage: "character.textbox").tag(false)
@@ -70,15 +72,17 @@ struct HexDocumentView: View {
         .inspector(isPresented: $isInspectorPresented) {
             InspectorView()
                 .inspectorColumnWidth(min: 220, ideal: 260, max: 360)
-                .toolbar {
+                .toolbar(id: "document") {
                     ToolbarSpacer(.flexible, placement: .primaryAction)
+                        .customizationBehavior(.disabled)
 
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(id: "inspector", placement: .primaryAction) {
                         Button("Inspector", systemImage: "info") {
                             isInspectorPresented.toggle()
                         }
                         .help(isInspectorPresented ? "Hide the Inspector" : "Show the Inspector")
                     }
+                    .customizationBehavior(.disabled)
                 }
         }
         .onChange(of: state.contentsChange) {

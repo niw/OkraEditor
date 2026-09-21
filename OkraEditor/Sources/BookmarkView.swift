@@ -50,7 +50,7 @@ private struct BookmarkListView: View {
                 ContentUnavailableView(
                     "No Bookmarks",
                     systemImage: "bookmark",
-                    description: Text("Select bytes, then add them here to come back to later.")
+                    description: Text("Select bytes, then add them to bookmarks.")
                 )
             }
         }

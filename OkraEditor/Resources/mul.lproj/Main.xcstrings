@@ -625,6 +625,18 @@
         }
       }
     },
+    "oZq-xj-Jy2.title" : {
+      "comment" : "Class = \"NSMenuItem\"; title = \"Show Inspector\"; ObjectID = \"oZq-xj-Jy2\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show Inspector"
+          }
+        }
+      }
+    },
     "pa3-QI-u2k.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Delete\"; ObjectID = \"pa3-QI-u2k\";",
       "extractionState" : "extracted_with_value",

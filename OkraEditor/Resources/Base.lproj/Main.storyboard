@@ -363,6 +363,11 @@
                                                 <action selector="toggleSidebar:" target="Ady-hI-5gd" id="iwa-gc-5KM"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Show Inspector" keyEquivalent="i" id="oZq-xj-Jy2">
+                                            <connections>
+                                                <action selector="toggleInspector:" target="Ady-hI-5gd" id="T95-Vk-tG6"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem title="Enter Full Screen" keyEquivalent="f" id="4J7-dP-txa">
                                             <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                             <connections>

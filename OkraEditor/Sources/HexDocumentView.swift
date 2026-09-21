@@ -39,6 +39,7 @@ struct HexDocumentView: View {
                                 .detailOnly
                             }
                         }
+                        .help((columnVisibility != .detailOnly) ? "Hide the Sidebar" : "Show the Sidebar")
                     }
                 }
         } detail: {
@@ -46,7 +47,7 @@ struct HexDocumentView: View {
                 .ignoresSafeArea(.container, edges: .top) // Specify it to extend content under toolbar.
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
-                        ControlGroup {
+                        ControlGroup("Back/Forward") {
                             Button("Back", systemImage: "chevron.backward") {
                             }
 
@@ -57,10 +58,11 @@ struct HexDocumentView: View {
                     }
 
                     ToolbarItem(placement: .primaryAction) {
-                        Picker("Editing Mode", selection: $state.isInsertMode) {
+                        Picker("Insert/Overwrite", selection: $state.isInsertMode) {
                             Label("Insert", systemImage: "character.cursor.ibeam").tag(true)
                             Label("Overwrite", systemImage: "character.textbox").tag(false)
                         }
+                        .help("Change the editing mode")
                         .pickerStyle(.segmented)
                     }
                 }
@@ -72,9 +74,10 @@ struct HexDocumentView: View {
                     ToolbarSpacer(.flexible, placement: .primaryAction)
 
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Inspector", systemImage: "sidebar.trailing") {
+                        Button("Inspector", systemImage: "info") {
                             isInspectorPresented.toggle()
                         }
+                        .help(isInspectorPresented ? "Hide the Inspector" : "Show the Inspector")
                     }
                 }
         }

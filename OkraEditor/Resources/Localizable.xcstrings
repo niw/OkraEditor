@@ -35,6 +35,9 @@
     "Back" : {
 
     },
+    "Back/Forward" : {
+
+    },
     "Big" : {
 
     },
@@ -42,6 +45,9 @@
 
     },
     "Byte order" : {
+
+    },
+    "Change the editing mode" : {
 
     },
     "Characters" : {
@@ -54,9 +60,6 @@
 
     },
     "Delete Bookmark" : {
-
-    },
-    "Editing Mode" : {
 
     },
     "Find" : {
@@ -74,6 +77,12 @@
     "Hexadecimal" : {
 
     },
+    "Hide the Inspector" : {
+
+    },
+    "Hide the Sidebar" : {
+
+    },
     "Ignore Case" : {
 
     },
@@ -81,6 +90,9 @@
 
     },
     "Insert" : {
+
+    },
+    "Insert/Overwrite" : {
 
     },
     "Inspector" : {
@@ -129,6 +141,12 @@
 
     },
     "Show the %@ pane" : {
+
+    },
+    "Show the Inspector" : {
+
+    },
+    "Show the Sidebar" : {
 
     },
     "Sidebar" : {

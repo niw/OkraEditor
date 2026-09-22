@@ -37,8 +37,8 @@ func `has no reading where the bytes run out`() {
     #expect(values.uint16 == 0x4241)
     #expect(values.uint32 == nil)
     #expect(values.int32 == nil)
-    #expect(values.utf8Scalar == "A")
-    #expect(values.utf8ByteCount == 1)
+    #expect(values.utf8Scalar?.scalar == "A")
+    #expect(values.utf8Scalar?.byteCount == 1)
 }
 
 @Test
@@ -51,8 +51,8 @@ func `reads the utf8 character the caret sits in`() {
             precededBy: bytes.prefix(caret),
             byteOrder: .little
         )
-        #expect(values.utf8Scalar == "\u{3042}")
-        #expect(values.utf8ByteCount == 3)
+        #expect(values.utf8Scalar?.scalar == "\u{3042}")
+        #expect(values.utf8Scalar?.byteCount == 3)
         // The numbers are still read from the caret on.
         #expect(values.uint8 == bytes[caret])
     }
@@ -63,8 +63,8 @@ func `reads a character from a surrogate pair`() {
     // U+1F600 as UTF-16, little endian.
     let values = ByteValues(bytes: Data([0x3D, 0xD8, 0x00, 0xDE]), byteOrder: .little)
 
-    #expect(values.utf16Scalar == "\u{1F600}")
-    #expect(values.utf16ByteCount == 4)
+    #expect(values.utf16Scalar?.scalar == "\u{1F600}")
+    #expect(values.utf16Scalar?.byteCount == 4)
 }
 
 @Test

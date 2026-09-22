@@ -8,6 +8,7 @@
 import AppKit
 import Foundation
 import OkraEditorCore
+import OkraEditorKit
 import Testing
 @testable
 import OkraEditor
@@ -112,25 +113,26 @@ func `the view and the state have one selection between them`() {
 
 // The view is watching the state rather than being reloaded by whoever edits, so it takes a
 // turn to hear. The rows it lays out say whether it heard: the frame is as tall as the document
-// has rows.
+// has rows, plus the container insets.
 @Test
 @MainActor
 func `the view reads again after every edit, even two at one address`() async throws {
     let state = stateWithBytes(Array(0 ..< 32).map { UInt8($0) })
     let hexView = HexView(provider: state)
     let rowHeight = hexView.rowHeight
+    let verticalInset = hexView.containerInset.top + hexView.containerInset.bottom
 
     try await Task.sleep(for: .milliseconds(100))
-    #expect(hexView.frame.height == rowHeight * 2)
+    #expect(hexView.frame.height == rowHeight * 2 + verticalInset)
 
     state.replaceBytes(in: 0 ..< 0, with: Data(repeating: 0xAA, count: 16), undoManager: nil)
     try await Task.sleep(for: .milliseconds(100))
-    #expect(hexView.frame.height == rowHeight * 3)
+    #expect(hexView.frame.height == rowHeight * 3 + verticalInset)
 
     // The same address again, so only how many times it has changed tells the two apart.
     state.replaceBytes(in: 0 ..< 0, with: Data(repeating: 0xBB, count: 16), undoManager: nil)
     try await Task.sleep(for: .milliseconds(100))
-    #expect(hexView.frame.height == rowHeight * 4)
+    #expect(hexView.frame.height == rowHeight * 4 + verticalInset)
 }
 
 @Test
@@ -209,7 +211,7 @@ func `typing into an empty document adds the byte`() {
 @MainActor
 func `a row is the same height however many rows there are`() {
     let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-    let lineHeight = ceil(font.ascender - font.descender + font.leading)
+    let lineHeight = font.pointSize * 1.5  // line height multiple
 
     for byteCount in [0, 1, 16, 33, 256] {
         let state = HexDocumentState()

@@ -1,4 +1,4 @@
 OkraEditor
 ==========
 
-A simple tasty binary editor.
+A simple tasty binary editor for macOS.

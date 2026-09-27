@@ -233,7 +233,7 @@ private extension SearchState.PatternKind {
 
 #Preview {
     FindView()
-        .environment(HexDocumentState())
-        .environment(SearchState())
+        .previewHexDocumentEnvironmentModifier()
+        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 260, height: 420)
 }

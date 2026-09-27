@@ -12,6 +12,8 @@ import OkraEditorKit
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let settings = AppSettings(userDefaults: .standard)
+
     private var appSettingsWindowController: SettingsWindowController<AppSettingsItem>?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -34,8 +36,9 @@ extension AppDelegate {
 
         let appSettingsWindowController = SettingsWindowController(
             of: AppSettingsItem.self,
-            modifyItemView: { settingsItemView in
+            modifyItemView: { [unowned self] settingsItemView in
                 settingsItemView
+                    .appDelegateEnvironment(appDelegate: self)
             }
         )
         appSettingsWindowController.showWindow(self)

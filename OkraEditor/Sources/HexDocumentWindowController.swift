@@ -23,10 +23,15 @@ final class HexDocumentWindowController: NSWindowController {
     init(state: HexDocumentState) {
         self.state = state
 
+        guard let appDelegate = NSApplication.shared.delegate as? AppDelegate else {
+            // Must not reach here.
+            fatalError()
+        }
+
         let controller = NSHostingController(
             rootView: HexDocumentView()
-                .environment(state)
-                .environment(searchState)
+                .hexDocumentEnvironmentModifier(state: state, searchState: searchState)
+                .appDelegateEnvironment(appDelegate: appDelegate)
         )
 
         let window = NSWindow(contentViewController: controller)

@@ -38,6 +38,9 @@
     "Back/Forward" : {
 
     },
+    "Background color" : {
+
+    },
     "Big" : {
 
     },
@@ -48,6 +51,9 @@
 
     },
     "Change the editing mode" : {
+
+    },
+    "Changed Bytes" : {
 
     },
     "Characters" : {
@@ -81,6 +87,9 @@
 
     },
     "Hide the Sidebar" : {
+
+    },
+    "Highlight changed bytes" : {
 
     },
     "Ignore Case" : {

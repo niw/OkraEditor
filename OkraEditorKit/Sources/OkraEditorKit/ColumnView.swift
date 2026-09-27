@@ -37,7 +37,9 @@ public final class ColumnView: NSView {
     // The background of bytes that were not in the file when it was opened.
     public var addedBackgroundColor: NSColor = .systemCyan.withAlphaComponent(0.2) {
         didSet {
-            needsDisplay = true
+            if addedBackgroundColor != oldValue {
+                needsDisplay = true
+            }
         }
     }
 
@@ -382,7 +384,7 @@ public final class ColumnView: NSView {
             return
         }
 
-        let addedFrames = addedByteFrames(from: firstRow, to: lastRow)
+        let addedFrames = addedBackgroundColor.alphaComponent > 0 ? addedByteFrames(from: firstRow, to: lastRow) : []
         addedBackgroundColor.setFill()
         for frame in addedFrames {
             frame.fill()

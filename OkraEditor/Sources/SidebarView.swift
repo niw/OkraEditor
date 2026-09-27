@@ -76,7 +76,7 @@ struct SidebarView: View {
 
 #Preview {
     SidebarView()
-        .environment(HexDocumentState())
-        .environment(SearchState())
+        .previewHexDocumentEnvironmentModifier()
+        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 260, height: 420)
 }

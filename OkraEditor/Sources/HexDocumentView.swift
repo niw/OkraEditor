@@ -98,6 +98,6 @@ struct HexDocumentView: View {
 
 #Preview {
     HexDocumentView()
-        .environment(HexDocumentState())
-        .environment(SearchState())
+        .previewHexDocumentEnvironmentModifier()
+        .previewAppDelegateEnvironmentViewModifier()
 }

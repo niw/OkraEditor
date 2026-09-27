@@ -363,7 +363,7 @@ func `find refreshes matches after an edit`() async {
 @MainActor
 func `using the selection for find enables search navigation`() {
     let state = stateWithBytes([0x00, 0xFF, 0x41])
-    let controller = HexDocumentWindowController(state: state)
+    let controller = HexDocumentWindowController(state: state, settings: AppSettings())
     let item = NSMenuItem(title: "Find", action: #selector(HexDocumentWindowController.performFindPanelAction(_:)), keyEquivalent: "")
     item.tag = 2
     #expect(!controller.validateUserInterfaceItem(item))

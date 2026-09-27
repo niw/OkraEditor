@@ -14,6 +14,9 @@ struct HexViewRepresentable: NSViewRepresentable {
     @Environment(HexDocumentState.self)
     private var state
 
+    @Environment(AppSettings.self)
+    private var settings
+
     @MainActor
     final class Coordinator: NSObject {
         var selectionRevealRequest: UUID?
@@ -54,6 +57,8 @@ struct HexViewRepresentable: NSViewRepresentable {
         // Setting this reads every row again, so it only takes what it is given when it differs.
         hexView.characterEncoding = state.characterEncoding
         hexView.isInsertMode = state.isInsertMode
+
+        hexView.addedBackgroundColor = settings.highlightsChangedBytes ? settings.changedByteBackgroundColor : .clear
     }
 
     private static var font: NSFont {

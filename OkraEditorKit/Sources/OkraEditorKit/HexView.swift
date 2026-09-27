@@ -32,6 +32,15 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     private let font: NSFont
 
+    public var addedBackgroundColor: NSColor = .systemCyan.withAlphaComponent(0.2) {
+        didSet {
+            if addedBackgroundColor != oldValue {
+                hexadecimalColumnView.addedBackgroundColor = addedBackgroundColor
+                characterColumnView.addedBackgroundColor = addedBackgroundColor
+            }
+        }
+    }
+
     // Set to let typing insert bytes instead of replacing the one under the caret. The columns
     // draw the caret differently in each of the two modes.
     public var isInsertMode = false {

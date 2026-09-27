@@ -140,6 +140,7 @@ private extension CharacterEncoding {
 
 #Preview {
     InspectorView()
-        .environment(HexDocumentState())
+        .previewHexDocumentEnvironmentModifier()
+        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 280)
 }

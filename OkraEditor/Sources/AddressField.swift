@@ -72,3 +72,14 @@ struct AddressField: View {
             }
     }
 }
+
+#Preview {
+    @Previewable @State
+    var byteOffset: Int = 0
+
+    VStack {
+        AddressField("Preview", byteOffset: $byteOffset, radix: .decimal)
+        AddressField("Preview", byteOffset: $byteOffset, radix: .hexadecimal)
+    }
+    .scenePadding()
+}

@@ -76,3 +76,9 @@ struct HexViewRepresentable: NSViewRepresentable {
         return NSFont(descriptor: descriptor, size: baseFont.pointSize) ?? baseFont
     }
 }
+
+#Preview {
+    HexViewRepresentable()
+        .previewHexDocumentEnvironmentModifier()
+        .previewAppDelegateEnvironmentViewModifier()
+}

@@ -54,8 +54,10 @@ struct HexViewRepresentable: NSViewRepresentable {
             hexView.window?.makeFirstResponder(hexView)
         }
 
-        // Setting this reads every row again, so it only takes what it is given when it differs.
+        // Setting these reads every row again, so each only takes what it is given when it
+        // differs.
         hexView.characterEncoding = state.characterEncoding
+        hexView.groupWidth = state.groupWidth
         hexView.isInsertMode = state.isInsertMode
 
         hexView.addedBackgroundColor = settings.highlightsChangedBytes ? settings.changedByteBackgroundColor : .clear

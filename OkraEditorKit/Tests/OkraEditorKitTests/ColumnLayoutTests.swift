@@ -89,7 +89,7 @@ func `pads a short row to the same width`() {
 func `keeps every row the same width for other shapes`() {
     for kind in [ColumnKind.offset, .hexadecimal, .character] {
         for bytesPerRow in [1, 4, 8, 16, 32] {
-            for bytesPerGroup in [1, 4, 8] {
+            for bytesPerGroup in [1, 2, 4, 8, 16] {
                 for offsetDigits in [4, 8, 16] {
                     let layout = ColumnLayout(
                         kind: kind,
@@ -111,7 +111,7 @@ func `keeps every row the same width for other shapes`() {
 func `maps between bytes and characters`() throws {
     for kind in [ColumnKind.hexadecimal, .character] {
         for bytesPerRow in [1, 4, 8, 16, 32] {
-            for bytesPerGroup in [1, 4, 8] {
+            for bytesPerGroup in [1, 2, 4, 8, 16] {
                 let layout = ColumnLayout(kind: kind, bytesPerRow: bytesPerRow, bytesPerGroup: bytesPerGroup)
 
                 for indexInRow in 0 ..< bytesPerRow {
@@ -158,7 +158,7 @@ func `finds no byte in the gaps or in the offset column`() {
 func `covers every character once`() throws {
     for kind in [ColumnKind.hexadecimal, .character] {
         for bytesPerRow in [1, 3, 16, 31] {
-            for bytesPerGroup in [1, 4, 8] {
+            for bytesPerGroup in [1, 2, 4, 8, 16] {
                 let layout = ColumnLayout(kind: kind, bytesPerRow: bytesPerRow, bytesPerGroup: bytesPerGroup)
 
                 var owners = [Int?](repeating: nil, count: layout.charactersPerRow)

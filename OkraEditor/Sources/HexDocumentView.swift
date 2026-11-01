@@ -7,6 +7,7 @@
 
 import Foundation
 import OkraEditorCore
+import OkraEditorKit
 import SwiftUI
 
 struct HexDocumentView: View {
@@ -66,6 +67,19 @@ struct HexDocumentView: View {
                         }
                         .help("Change the editing mode")
                         .pickerStyle(.segmented)
+                    }
+
+                    ToolbarItem(id: "groupWidth", placement: .primaryAction) {
+                        Picker("Bytes per group", selection: $state.groupWidth) {
+                            ForEach(ByteGroupWidth.allCases) { groupWidth in
+                                Text(verbatim: "\(groupWidth.byteCount)")
+                                    .tag(groupWidth)
+                            }
+                        }
+                        .help("Change the number of bytes between the groups of a row")
+                        .pickerStyle(.menu)
+                        // Otherwise this reads out the name of its chevron symbol.
+                        .accessibilityLabel("Bytes per group")
                     }
                 }
         }

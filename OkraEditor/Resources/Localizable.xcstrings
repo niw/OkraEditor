@@ -50,7 +50,13 @@
     "Byte order" : {
 
     },
+    "Bytes per group" : {
+
+    },
     "Change the editing mode" : {
+
+    },
+    "Change the number of bytes between the groups of a row" : {
 
     },
     "Changed Bytes" : {

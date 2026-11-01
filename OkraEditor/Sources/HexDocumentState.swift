@@ -40,6 +40,10 @@ final class HexDocumentState {
 
     var addressRadix: AddressRadix = .hexadecimal
 
+    // How many bytes go between the gaps that divide a row of the hexadecimal column. A row of
+    // four bytes and a row of sixteen are not the same thing to read, even in the same file.
+    var groupWidth: ByteGroupWidth = .eight
+
     // Places in the document worth coming back to, kept in address order.
     //
     // NOTE: These belong to the open window rather than to the file, so they are gone once it is

@@ -132,10 +132,9 @@ private struct SearchMatchListView: View {
             selection = searchState.matches.contains(range) ? [range] : []
         }
         .onChange(of: selection) { _, newValue in
-            guard !newValue.isEmpty else {
-                return
-            }
-            guard let match = searchState.matches.first(where: { newValue.contains($0) }) else {
+            guard let match = newValue.min(by: { $0.lowerBound < $1.lowerBound }),
+                  match != state.selection.byteRange
+            else {
                 return
             }
             state.select(byteRange: match)

@@ -89,27 +89,31 @@ struct GeneralAppSettingsView: View {
         @Bindable
         var settings = settings
 
-        Form {
-            Section("Changed Bytes") {
-                Toggle("Highlight changed bytes", isOn: $settings.highlightsChangedBytes)
-                ColorPicker(
-                    "Background color",
-                    selection: Binding(
-                        get: {
-                            Color(nsColor: settings.changedByteBackgroundColor)
-                        },
-                        set: {
-                            settings.changedByteBackgroundColor = NSColor($0)
-                        }
-                    ),
-                    supportsOpacity: true
-                )
-                .disabled(!settings.highlightsChangedBytes)
+        Grid(alignment: .leadingFirstTextBaseline) {
+            GridRow {
+                Text("Changed Bytes:")
+                    .gridColumnAlignment(.trailing)
+                
+                VStack {
+                    Toggle("Highlight changed bytes", isOn: $settings.highlightsChangedBytes)
+                    ColorPicker(
+                        "Background color:",
+                        selection: Binding(
+                            get: {
+                                Color(nsColor: settings.changedByteBackgroundColor)
+                            },
+                            set: {
+                                settings.changedByteBackgroundColor = NSColor($0)
+                            }
+                        ),
+                        supportsOpacity: true
+                    )
+                    .disabled(!settings.highlightsChangedBytes)
+                }
             }
         }
-        .formStyle(.grouped)
         .scenePadding()
-        .frame(width: 640.0)
+        .frame(width: 420)
     }
 }
 

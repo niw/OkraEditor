@@ -91,7 +91,7 @@ struct GeneralAppSettingsView: View {
 
         Grid(alignment: .leadingFirstTextBaseline) {
             GridRow {
-                Text("Changed Bytes:")
+                Text("Changed bytes:")
                     .gridColumnAlignment(.trailing)
                 
                 VStack {

@@ -87,6 +87,7 @@
         "ENABLE_USER_SELECTED_FILES": "readwrite",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "OkraEditor/Info.plist",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.developer-tools",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "©︎ 2026 Yoshimasa Niwa and 1024jp",
         "INFOPLIST_KEY_NSMainStoryboardFile": "Main",
         "LD_RUNPATH_SEARCH_PATHS": [

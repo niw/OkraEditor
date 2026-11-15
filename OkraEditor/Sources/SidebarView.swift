@@ -14,9 +14,9 @@ struct SidebarView: View {
     private var searchState
 
     @State
-    private var tab: Tab = .find
+    private var pane: Pane = .find
 
-    enum Tab: String, CaseIterable, Identifiable {
+    enum Pane: String, CaseIterable, Identifiable {
         case find
         case bookmarks
 
@@ -45,7 +45,7 @@ struct SidebarView: View {
 
     var body: some View {
         Group {
-            switch tab {
+            switch pane {
             case .find:
                 FindView()
             case .bookmarks:
@@ -53,14 +53,14 @@ struct SidebarView: View {
             }
         }
         .onChange(of: searchState.focusRequest) {
-            tab = .find
+            pane = .find
         }
         .safeAreaInset(edge: .top) {
-            Picker("Pane", selection: $tab) {
-                ForEach(Tab.allCases) { tab in
-                    Label(tab.label, systemImage: tab.systemImage)
-                        .help("Show the \(tab.label) pane")
-                        .tag(tab)
+            Picker("Pane", selection: $pane) {
+                ForEach(Pane.allCases) { pane in
+                    Label(pane.label, systemImage: pane.systemImage)
+                        .help("Show the \(pane.label) pane")
+                        .tag(pane)
                 }
             }
             .labelStyle(.iconOnly)

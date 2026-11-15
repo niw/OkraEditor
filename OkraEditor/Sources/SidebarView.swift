@@ -74,9 +74,7 @@ struct SidebarView: View {
     }
 }
 
-#Preview {
+#Preview(traits: .hexDocumentEnvironment, .appDelegateEnvironment) {
     SidebarView()
-        .previewHexDocumentEnvironmentModifier()
-        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 260, height: 420)
 }

@@ -117,7 +117,6 @@ struct GeneralAppSettingsView: View {
     }
 }
 
-#Preview {
+#Preview(traits: .appDelegateEnvironment) {
     GeneralAppSettingsView()
-        .previewAppDelegateEnvironmentViewModifier()
 }

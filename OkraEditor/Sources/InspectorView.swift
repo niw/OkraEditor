@@ -138,9 +138,7 @@ private extension CharacterEncoding {
     }
 }
 
-#Preview {
+#Preview(traits: .hexDocumentEnvironment, .appDelegateEnvironment) {
     InspectorView()
-        .previewHexDocumentEnvironmentModifier()
-        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 280)
 }

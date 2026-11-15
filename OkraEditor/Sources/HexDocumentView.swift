@@ -111,8 +111,6 @@ struct HexDocumentView: View {
     }
 }
 
-#Preview {
+#Preview(traits: .hexDocumentEnvironment, .appDelegateEnvironment) {
     HexDocumentView()
-        .previewHexDocumentEnvironmentModifier()
-        .previewAppDelegateEnvironmentViewModifier()
 }

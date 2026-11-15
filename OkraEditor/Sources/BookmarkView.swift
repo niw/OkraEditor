@@ -93,9 +93,7 @@ private struct BookmarkRowView: View {
     }
 }
 
-#Preview {
+#Preview(traits: .hexDocumentEnvironment, .appDelegateEnvironment) {
     BookmarkView()
-        .previewHexDocumentEnvironmentModifier()
-        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 260, height: 420)
 }

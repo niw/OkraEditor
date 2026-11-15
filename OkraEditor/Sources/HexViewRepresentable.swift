@@ -79,8 +79,6 @@ struct HexViewRepresentable: NSViewRepresentable {
     }
 }
 
-#Preview {
+#Preview(traits: .hexDocumentEnvironment, .appDelegateEnvironment) {
     HexViewRepresentable()
-        .previewHexDocumentEnvironmentModifier()
-        .previewAppDelegateEnvironmentViewModifier()
 }

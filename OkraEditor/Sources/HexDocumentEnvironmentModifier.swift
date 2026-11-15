@@ -26,21 +26,26 @@ extension View {
     }
 }
 
-struct PreviewHexDocumentEnvironmentModifier: ViewModifier {
-    @State
-    private var state = HexDocumentState()
-    @State
-    private var searchState = SearchState()
+private struct PreviewHexDocumentEnvironmentModifier: PreviewModifier {
+    struct Context {
+        var state: HexDocumentState
+        var searchState: SearchState
+    }
 
-    func body(content: Content) -> some View {
+    static func makeSharedContext() -> Context {
+        Context(state: HexDocumentState(), searchState: SearchState())
+    }
+
+    func body(content: Content, context: Context) -> some View {
         content
-            .environment(state)
-            .environment(searchState)
+            .environment(context.state)
+            .environment(context.searchState)
     }
 }
 
-extension View {
-    func previewHexDocumentEnvironmentModifier() -> some View {
-        modifier(PreviewHexDocumentEnvironmentModifier())
+extension PreviewTrait<Preview.ViewTraits> {
+    @MainActor
+    static var hexDocumentEnvironment: Self {
+        .modifier(PreviewHexDocumentEnvironmentModifier())
     }
 }

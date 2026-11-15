@@ -23,18 +23,20 @@ extension View {
     }
 }
 
-struct PreviewAppDelegateEnvironmentViewModifier: ViewModifier {
-    @State
-    private var settings = AppSettings()
+private struct PreviewAppDelegateEnvironmentModifier: PreviewModifier {
+    static func makeSharedContext() -> AppSettings {
+        AppSettings()
+    }
 
-    func body(content: Content) -> some View {
+    func body(content: Content, context: AppSettings) -> some View {
         content
-            .environment(settings)
+            .environment(context)
     }
 }
 
-extension View {
-    func previewAppDelegateEnvironmentViewModifier() -> some View {
-        modifier(PreviewAppDelegateEnvironmentViewModifier())
+extension PreviewTrait<Preview.ViewTraits> {
+    @MainActor
+    static var appDelegateEnvironment: Self {
+        .modifier(PreviewAppDelegateEnvironmentModifier())
     }
 }

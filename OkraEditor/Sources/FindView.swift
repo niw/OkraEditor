@@ -231,9 +231,7 @@ private extension SearchState.PatternKind {
     }
 }
 
-#Preview {
+#Preview(traits: .hexDocumentEnvironment, .appDelegateEnvironment) {
     FindView()
-        .previewHexDocumentEnvironmentModifier()
-        .previewAppDelegateEnvironmentViewModifier()
         .frame(width: 260, height: 420)
 }

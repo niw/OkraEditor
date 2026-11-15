@@ -42,7 +42,7 @@ private struct SearchInputView: View {
         @Bindable
         var searchState = searchState
 
-        return VStack {
+        VStack {
             HStack(alignment: .firstTextBaseline) {
                 Picker("Find", selection: $searchState.kind) {
                     ForEach(SearchState.PatternKind.allCases) { kind in

@@ -70,16 +70,17 @@ struct HexDocumentView: View {
                     }
 
                     ToolbarItem(id: "groupWidth", placement: .primaryAction) {
-                        Picker("Bytes per group", selection: $state.groupWidth) {
+                        Picker("Bytes per Group", selection: $state.groupWidth) {
                             ForEach(ByteGroupWidth.allCases) { groupWidth in
-                                Text(verbatim: "\(groupWidth.byteCount)")
+                                Text(groupWidth.byteCount, format: .number)
+                                    .monospacedDigit()
                                     .tag(groupWidth)
                             }
                         }
                         .help("Change the number of bytes between the groups of a row")
                         .pickerStyle(.menu)
                         // Otherwise this reads out the name of its chevron symbol.
-                        .accessibilityLabel("Bytes per group")
+                        .accessibilityLabel("Bytes per Group")
                     }
                 }
         }

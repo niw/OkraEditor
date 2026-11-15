@@ -20,11 +20,6 @@ struct HexViewRepresentable: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject {
         var selectionRevealRequest: UUID?
-        private weak var hexView: HexView?
-
-        func observe(_ hexView: HexView) {
-            self.hexView = hexView
-        }
     }
 
     func makeCoordinator() -> Coordinator {
@@ -38,7 +33,6 @@ struct HexViewRepresentable: NSViewRepresentable {
 
         let hexView = HexView(provider: state, font: Self.font)
         scrollView.documentView = hexView
-        context.coordinator.observe(hexView)
 
         return scrollView
     }

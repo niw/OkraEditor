@@ -107,7 +107,6 @@ struct HexDocumentView: View {
             columnVisibility = .all
         }
         .animation(.default, value: columnVisibility)
-        .environment(state)
     }
 }
 

@@ -84,7 +84,7 @@ struct SearchField: NSViewRepresentable {
 
 #Preview {
     @Previewable @State
-    var text: String = ""
+    var text = ""
 
     SearchField("Preview", text: $text)
         .scenePadding()

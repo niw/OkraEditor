@@ -34,8 +34,8 @@ private struct PreviewAppDelegateEnvironmentModifier: PreviewModifier {
     }
 }
 
+@MainActor
 extension PreviewTrait<Preview.ViewTraits> {
-    @MainActor
     static var appDelegateEnvironment: Self {
         .modifier(PreviewAppDelegateEnvironmentModifier())
     }

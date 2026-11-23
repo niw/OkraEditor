@@ -257,10 +257,7 @@ public final class ColumnView: NSView {
             return nil
         }
         let characterOffset = Int(point.x / characterWidth)
-        guard characterOffset >= 0, characterOffset < layout.charactersPerRow else {
-            return nil
-        }
-        guard let indexInRow = layout.byteIndex(atCharacterOffset: characterOffset) else {
+        guard characterOffset >= 0, characterOffset < layout.charactersPerRow, let indexInRow = layout.byteIndex(atCharacterOffset: characterOffset) else {
             return nil
         }
         let byteOffset = rowIndex * layout.bytesPerRow + indexInRow
@@ -285,13 +282,13 @@ public final class ColumnView: NSView {
             affinity: .downstream
         )
         guard let destinationSelection = selectionNavigation.destinationSelection(
-            for: selection,
-            direction: direction,
-            destination: destination,
-            extending: false,
-            confined: false
-        ),
-            let location = destinationSelection.textRanges.first?.location as? HexTextLocation
+                  for: selection,
+                  direction: direction,
+                  destination: destination,
+                  extending: false,
+                  confined: false
+              ),
+              let location = destinationSelection.textRanges.first?.location as? HexTextLocation
         else {
             return nil
         }
@@ -335,10 +332,8 @@ public final class ColumnView: NSView {
         let rowStart = rowIndex * layout.bytesPerRow
         let first = max(byteRange.lowerBound, rowStart) - rowStart
         let last = min(byteRange.upperBound, rowStart + layout.bytesPerRow) - rowStart - 1
-        guard first <= last, first >= 0, last < layout.bytesPerRow else {
-            return nil
-        }
-        guard let firstCharacter = layout.characterOffset(ofByteAt: first),
+        guard first <= last, first >= 0, last < layout.bytesPerRow,
+              let firstCharacter = layout.characterOffset(ofByteAt: first),
               let lastCharacter = layout.characterOffset(ofByteAt: last)
         else {
             return nil

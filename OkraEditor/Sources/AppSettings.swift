@@ -93,7 +93,7 @@ struct GeneralAppSettingsView: View {
             GridRow {
                 Text("Changed bytes:")
                     .gridColumnAlignment(.trailing)
-                
+
                 VStack {
                     Toggle("Highlight changed bytes", isOn: $settings.highlightsChangedBytes)
                     ColorPicker(

@@ -70,7 +70,7 @@ struct InspectorView: View {
 private struct InspectorValueRow: View {
     var title: LocalizedStringResource
     var value: String?
-    
+
     /// Creates a row displaying a value or a placeholder when unavailable.
     ///
     /// - Parameters:
@@ -80,7 +80,7 @@ private struct InspectorValueRow: View {
         title = titleResource
         self.value = value
     }
-    
+
     var body: some View {
         LabeledContent(title) {
             Text(value ?? "–")

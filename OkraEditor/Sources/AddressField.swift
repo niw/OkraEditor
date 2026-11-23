@@ -75,7 +75,7 @@ struct AddressField: View {
 
 #Preview {
     @Previewable @State
-    var byteOffset: Int = 0
+    var byteOffset = 0
 
     VStack {
         AddressField("Preview", byteOffset: $byteOffset, radix: .decimal)

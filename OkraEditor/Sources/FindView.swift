@@ -198,8 +198,8 @@ private struct SearchStatusView: View {
     }
 
     var body: some View {
-        let statusText = searchState.isSearching ? nil : self.statusText
-        
+        let statusText = searchState.isSearching ? nil : statusText
+
         if searchState.isSearching || statusText != nil {
             Divider()
             HStack {

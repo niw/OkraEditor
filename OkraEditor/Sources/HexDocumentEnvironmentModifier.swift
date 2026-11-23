@@ -43,8 +43,8 @@ private struct PreviewHexDocumentEnvironmentModifier: PreviewModifier {
     }
 }
 
+@MainActor
 extension PreviewTrait<Preview.ViewTraits> {
-    @MainActor
     static var hexDocumentEnvironment: Self {
         .modifier(PreviewHexDocumentEnvironmentModifier())
     }

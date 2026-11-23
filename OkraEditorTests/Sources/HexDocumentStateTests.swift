@@ -211,7 +211,7 @@ func `typing into an empty document adds the byte`() {
 @MainActor
 func `a row is the same height however many rows there are`() {
     let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-    let lineHeight = font.pointSize * 1.5  // line height multiple
+    let lineHeight = font.pointSize * 1.5 // line height multiple
 
     for byteCount in [0, 1, 16, 33, 256] {
         let state = HexDocumentState()

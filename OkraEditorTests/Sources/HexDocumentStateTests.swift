@@ -338,6 +338,126 @@ func `saving the document clears what is shown as changed`() async throws {
     #expect(state.contentsChange.count > changeCount)
 }
 
+@Test
+@MainActor
+func `saving a copy keeps changes relative to the open file`() async throws {
+    let document = HexDocument()
+    let state = document.state
+    state.replaceBytes(in: 0 ..< 0, with: Data([0x41]), undoManager: nil)
+
+    let url = URL.temporaryDirectory.appending(component: "copy-\(UUID().uuidString).bin")
+    defer {
+        try? FileManager.default.removeItem(at: url)
+    }
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+        document.save(to: url, ofType: "public.data", for: .saveToOperation) { error in
+            if let error {
+                continuation.resume(throwing: error)
+                return
+            }
+            continuation.resume()
+        }
+    }
+
+    #expect(try Data(contentsOf: url) == Data([0x41]))
+    #expect(state.addedByteRanges(in: 0 ..< 1) == [0 ..< 1])
+}
+
+@Test
+@MainActor
+func `a failed save leaves the edited bytes and their highlighting intact`() async throws {
+    let document = HexDocument()
+    let state = document.state
+    let editedBytes = Data([0x41])
+    state.replaceBytes(in: 0 ..< 0, with: editedBytes, undoManager: nil)
+    let changeCount = state.contentsChange.count
+
+    let blockingFile = URL.temporaryDirectory.appending(component: "save-parent-\(UUID().uuidString).bin")
+    defer {
+        try? FileManager.default.removeItem(at: blockingFile)
+    }
+    try Data().write(to: blockingFile)
+    let url = blockingFile.appending(component: "child.bin")
+    let error: (any Error)? = await withCheckedContinuation { continuation in
+        document.save(to: url, ofType: "public.data", for: .saveAsOperation) { error in
+            continuation.resume(returning: error)
+        }
+    }
+
+    #expect(error != nil)
+    #expect(state.bytes(in: 0 ..< 1) == editedBytes)
+    #expect(state.addedByteRanges(in: 0 ..< 1) == [0 ..< 1])
+    #expect(state.contentsChange.count == changeCount)
+}
+
+@Test
+@MainActor
+func `edits made after the saved snapshot remain highlighted`() {
+    let state = stateWithBytes([0x41])
+    let saveChangeCount = state.contentsChange.count
+    let snapshot = state.snapshot()
+    state.replaceBytes(in: 0 ..< 1, with: Data([0x42]), undoManager: nil)
+
+    state.markContentsAsWritten(ifUnchangedSince: saveChangeCount)
+
+    #expect(snapshot.bytes(in: 0 ..< 1) == Data([0x41]))
+    #expect(state.bytes(in: 0 ..< 1) == Data([0x42]))
+    #expect(state.addedByteRanges(in: 0 ..< 1) == [0 ..< 1])
+}
+
+@Test
+@MainActor
+func `undo after saving highlights restored bytes and redo clears them`() async throws {
+    let document = HexDocument()
+    let state = document.state
+    state.setContents(PieceTable(Data([0x41, 0x42, 0x43])))
+    let undoManager = UndoManager()
+    undoManager.groupsByEvent = false
+    undoManager.beginUndoGrouping()
+    state.replaceBytes(in: 1 ..< 2, with: Data(), undoManager: undoManager)
+    undoManager.endUndoGrouping()
+
+    let url = URL.temporaryDirectory.appending(component: "undo-\(UUID().uuidString).bin")
+    defer {
+        try? FileManager.default.removeItem(at: url)
+    }
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+        document.save(to: url, ofType: "public.data", for: .saveAsOperation) { error in
+            if let error {
+                continuation.resume(throwing: error)
+                return
+            }
+            continuation.resume()
+        }
+    }
+    #expect(try Data(contentsOf: url) == Data([0x41, 0x43]))
+
+    undoManager.undo()
+    #expect(state.bytes(in: 0 ..< 3) == Data([0x41, 0x42, 0x43]))
+    #expect(state.addedByteRanges(in: 0 ..< 3) == [1 ..< 2])
+
+    undoManager.redo()
+    #expect(state.bytes(in: 0 ..< 2) == Data([0x41, 0x43]))
+    #expect(state.addedByteRanges(in: 0 ..< 2).isEmpty)
+}
+
+@Test
+@MainActor
+func `pending undo actions do not keep their undo manager alive`() {
+    let state = stateWithBytes([0x41])
+    weak var released: UndoManager?
+    do {
+        let undoManager = UndoManager()
+        undoManager.groupsByEvent = false
+        undoManager.beginUndoGrouping()
+        state.replaceBytes(in: 0 ..< 1, with: Data([0x42]), undoManager: undoManager)
+        undoManager.endUndoGrouping()
+        released = undoManager
+        #expect(undoManager.canUndo)
+    }
+    #expect(released == nil)
+}
+
 // The document is what saves, so it is what must be told not to do so on its own.
 @Test
 func `the document does not autosave`() {

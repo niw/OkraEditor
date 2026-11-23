@@ -65,12 +65,10 @@ final class HexDocument: NSDocument {
         for saveOperation: NSDocument.SaveOperationType,
         completionHandler: @escaping (Error?) -> Void
     ) {
+        let changeCount = state.contentsChange.count
         super.save(to: url, ofType: typeName, for: saveOperation) { [self] error in
-            if error == nil {
-                // Saving turns every byte into one the file has, so what was drawn as changed is
-                // not what it was and the rows are read again.
-                state.markContentsAsWritten()
-                state.contentsWereReplaced()
+            if error == nil, saveOperation == .saveOperation || saveOperation == .saveAsOperation {
+                state.markContentsAsWritten(ifUnchangedSince: changeCount)
             }
             completionHandler(error)
         }

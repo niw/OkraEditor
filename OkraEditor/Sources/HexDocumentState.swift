@@ -27,6 +27,8 @@ final class HexDocumentState {
     // `read(from:ofType:)` and `write(to:ofType:)`, which are not either.
     private let storage = Mutex(PieceTable())
 
+    private var savedRevision = 0
+
     var selectionRevealRequest: UUID?
 
     var selection: ByteSelection = .init(caretAt: 0)
@@ -140,11 +142,16 @@ final class HexDocumentState {
         }
     }
 
-    // What is in the file now is what these bytes say, so none of them is a change to it.
-    nonisolated func markContentsAsWritten() {
+    // Editing can resume while the saved snapshot is still being written.
+    func markContentsAsWritten(ifUnchangedSince changeCount: Int) {
+        guard contentsChange.count == changeCount else {
+            return
+        }
         storage.withLock { pieceTable in
             pieceTable.markAsWritten()
         }
+        savedRevision += 1
+        contentsChange.apply(byteOffset: 0)
     }
 }
 
@@ -185,8 +192,13 @@ extension HexDocumentState: HexContentEditor, SearchContentProvider {
         }
         let newCount = pieces.reduce(0) { $0 + $1.count }
         let newRange = range.lowerBound ..< (range.lowerBound + newCount)
-        undoManager?.registerUndo(withTarget: self) { state in
-            state.replacePieces(in: newRange, with: oldPieces, undoManager: undoManager)
+        let savedRevision = savedRevision
+        undoManager?.registerUndo(withTarget: self) { [weak undoManager] state in
+            // These pieces were out of the document while any later revision was saved.
+            let restoredPieces = savedRevision == state.savedRevision ? oldPieces : oldPieces.map { piece in
+                Piece(bytes: piece.bytes, isOriginal: false)
+            }
+            state.replacePieces(in: newRange, with: restoredPieces, undoManager: undoManager)
         }
 
         storage.withLock { pieceTable in

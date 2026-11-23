@@ -201,7 +201,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     override public func accessibilityLabel() -> String? {
-        String(localized: "Hex editor")
+        String(localized: "Hex editor", bundle: .module)
     }
 
     override public func accessibilityChildren() -> [Any]? {

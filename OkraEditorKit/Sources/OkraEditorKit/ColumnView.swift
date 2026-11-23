@@ -587,15 +587,15 @@ extension ColumnView {
     override public func accessibilityLabel() -> String? {
         switch layout.kind {
         case .offset:
-            String(localized: "Offsets")
+            String(localized: "Offsets", bundle: .module)
         case .hexadecimal:
-            String(localized: "Bytes in hexadecimal")
+            String(localized: "Bytes in hexadecimal", bundle: .module)
         case .character:
             switch layout.characterEncoding {
             case .ascii:
-                String(localized: "Bytes as ASCII")
+                String(localized: "Bytes as ASCII", bundle: .module)
             case .utf8:
-                String(localized: "Bytes as UTF-8")
+                String(localized: "Bytes as UTF-8", bundle: .module)
             }
         }
     }

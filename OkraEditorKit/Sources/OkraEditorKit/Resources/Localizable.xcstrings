@@ -2,20 +2,55 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Bytes as ASCII" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ASCII表示のバイト"
+          }
+        }
+      }
     },
     "Bytes as UTF-8" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "UTF-8表示のバイト"
+          }
+        }
+      }
     },
     "Bytes in hexadecimal" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "16進数表示のバイト"
+          }
+        }
+      }
     },
     "Hex editor" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "16進数エディタ"
+          }
+        }
+      }
     },
     "Offsets" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "オフセット"
+          }
+        }
+      }
     }
   },
-  "version" : "1.0"
+  "version" : "1.3"
 }

@@ -32,6 +32,24 @@ func `reads the bytes through the state`() {
 
 @Test
 @MainActor
+func `reading a nonregular file wrapper reports an error and preserves the document`() {
+    let document = HexDocument()
+    document.state.setContents(PieceTable(Data([0x41])))
+    let wrappers = [
+        FileWrapper(directoryWithFileWrappers: [:]),
+        FileWrapper(symbolicLinkWithDestinationURL: URL.temporaryDirectory.appending(component: "placeholder"))
+    ]
+
+    for wrapper in wrappers {
+        #expect(throws: CocoaError(.fileReadCorruptFile)) {
+            try document.read(from: wrapper, ofType: "public.data")
+        }
+        #expect(document.state.bytes(in: 0 ..< 1) == Data([0x41]))
+    }
+}
+
+@Test
+@MainActor
 func `the readings follow an edit that leaves the caret where it is`() {
     let state = stateWithBytes([0x41, 0x42, 0x43])
     state.selection = ByteSelection(caretAt: 1)
@@ -157,6 +175,40 @@ func `selecting a range covers both ends`() {
 
     #expect(state.selection == ByteSelection(anchor: 1, head: 2))
     #expect(state.selectedByteCount == 2)
+}
+
+@Test
+@MainActor
+func `selecting a stored range after truncation keeps it within the document`() {
+    let state = stateWithBytes([0x41, 0x42, 0x43])
+    state.addBookmark(byteRange: 1 ..< 3)
+    state.addBookmark(byteRange: 2 ..< 3)
+    state.replaceBytes(in: 2 ..< 3, with: Data(), undoManager: nil)
+
+    for bookmark in state.bookmarks {
+        state.select(byteRange: bookmark.byteRange)
+        #expect(state.selection == ByteSelection(caretAt: 1))
+        #expect(state.selectedByteCount == 1)
+    }
+}
+
+@Test
+@MainActor
+func `reverting to a shorter file clamps both selection endpoints`() throws {
+    let document = HexDocument()
+    let state = document.state
+    let url = URL.temporaryDirectory.appending(component: "revert-\(UUID().uuidString).bin")
+    defer {
+        try? FileManager.default.removeItem(at: url)
+    }
+    try Data([0x41, 0x42]).write(to: url)
+    state.replaceBytes(in: 0 ..< 0, with: Data([0x41, 0x42, 0x43, 0x44]), undoManager: nil)
+    state.selection = ByteSelection(anchor: 3, head: 2)
+
+    try document.revert(toContentsOf: url, ofType: "public.data")
+
+    #expect(state.byteCount == 2)
+    #expect(state.selection == ByteSelection(caretAt: 1))
 }
 
 private func keyEvent(_ characters: String) -> NSEvent {

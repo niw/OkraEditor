@@ -35,7 +35,7 @@ final class HexDocument: NSDocument {
     // file into memory. Don't swap this for `Data(contentsOf:options:.mappedIfSafe)`, whose
     // mapping is read only and raises SIGBUS on the first write.
     override nonisolated func read(from fileWrapper: FileWrapper, ofType typeName: String) throws {
-        guard let data = fileWrapper.regularFileContents else {
+        guard fileWrapper.isRegularFile, let data = fileWrapper.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
         state.setContents(PieceTable(data))

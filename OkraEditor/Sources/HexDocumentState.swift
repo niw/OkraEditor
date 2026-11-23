@@ -86,16 +86,15 @@ final class HexDocumentState {
     // What is selected, in bytes. The caret and the contents both decide it.
     var selectedByteCount: Int {
         _ = contentsChange
-        return min(selection.byteRange.count, byteCount)
+        return selection.byteRange.clamped(to: 0 ..< byteCount).count
     }
 
     // Changes as the bytes do, which is what a view watches to read them again.
     private(set) var contentsChange = ContentsChange()
 
-    // Every byte may now read differently, so the rows are read again from the beginning. Saving
-    // does this because what was drawn as changed is now what the file has, and reverting does
-    // because the contents were swapped out underneath.
+    // Reverting replaces the contents underneath the current selection and every displayed row.
     func contentsWereReplaced() {
+        clampSelectionToContents()
         contentsChange.apply(byteOffset: 0)
     }
 
@@ -110,9 +109,20 @@ final class HexDocumentState {
     }
 
     func select(byteRange: Range<Int>) {
+        let byteCount = byteCount
+        let range = byteRange.clamped(to: 0 ..< byteCount)
+        let anchor = min(range.lowerBound, max(0, byteCount - 1))
         selection = ByteSelection(
-            anchor: byteRange.lowerBound,
-            head: max(byteRange.lowerBound, byteRange.upperBound - 1)
+            anchor: anchor,
+            head: max(anchor, range.upperBound - 1)
+        )
+    }
+
+    private func clampSelectionToContents() {
+        let lastByteOffset = max(0, byteCount - 1)
+        selection = ByteSelection(
+            anchor: min(selection.anchor, lastByteOffset),
+            head: min(selection.head, lastByteOffset)
         )
     }
 
@@ -184,11 +194,7 @@ extension HexDocumentState: HexContentEditor, SearchContentProvider {
         }
 
         // A document that has become shorter is no longer as far as the selection reaches.
-        let lastByteOffset = max(0, byteCount - 1)
-        selection = ByteSelection(
-            anchor: min(selection.anchor, lastByteOffset),
-            head: min(selection.head, lastByteOffset)
-        )
+        clampSelectionToContents()
         contentsChange.apply(byteOffset: range.lowerBound)
     }
 }

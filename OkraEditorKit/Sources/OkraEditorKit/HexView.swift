@@ -144,11 +144,15 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         let provider = provider
         observations = [
             Task { [weak self] in
+                var previousChangeCount: Int?
                 for await change in Observations({ provider.contentsChange }) {
                     guard let self else {
                         return
                     }
-                    reloadContents(from: change.byteOffset)
+                    // A coalesced change only carries the last edit's offset.
+                    let isConsecutive = previousChangeCount == change.count - 1
+                    reloadContents(from: isConsecutive ? change.byteOffset : 0)
+                    previousChangeCount = change.count
                 }
             },
             Task { [weak self] in
@@ -691,13 +695,16 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     // MARK: Editing
 
-    // Reads the rows again from `byteOffset` on. Everything before it sits where it did and
-    // says what it did, so those rows are kept.
+    // The character column reads ahead to decode characters that cross a row boundary.
     public func reloadContents(from byteOffset: Int = 0) {
         updateOffsetDigits()
-        for columnView in columnViews {
-            columnView.reloadRows(from: max(0, byteOffset) / bytesPerRow)
-        }
+        let byteOffset = max(0, byteOffset)
+        let rowIndex = byteOffset / bytesPerRow
+        offsetColumnView.reloadRows(from: rowIndex)
+        hexadecimalColumnView.reloadRows(from: rowIndex)
+        let precedingContext = characterEncoding.maximumByteCount - 1
+        let characterRowIndex = max(0, byteOffset - precedingContext) / bytesPerRow
+        characterColumnView.reloadRows(from: characterRowIndex)
         updateFrameSize()
         updateColumns()
     }

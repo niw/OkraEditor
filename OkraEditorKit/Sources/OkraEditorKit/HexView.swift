@@ -24,7 +24,13 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     // The first of the two hexadecimal digits of a byte, once it has been typed.
-    private var pendingNibble: UInt8?
+    private struct PendingNibble {
+        var digit: UInt8
+        var selection: ByteSelection
+        var contentsChange: ContentsChange
+    }
+
+    private var pendingNibble: PendingNibble?
 
     // What an input method is composing in the character column. It becomes bytes only once the
     // input method says it is settled.
@@ -46,7 +52,14 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     public var isInsertMode = false {
         didSet {
             if isInsertMode != oldValue {
-                updateColumns()
+                pendingNibble = nil
+                for columnView in columnViews {
+                    columnView.contentManager.showsTrailingInsertionRow = isInsertMode
+                }
+                if !isInsertMode, selection.head > lastByteOffset {
+                    moveHead(to: lastByteOffset, extending: false)
+                }
+                reloadContents()
             }
         }
     }
@@ -204,9 +217,10 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     // NOTE: Eight digits stop at 4 GB, so the width comes from the document instead.
-    private static func offsetDigits(forByteCount byteCount: Int) -> Int {
+    private static func offsetDigits(forByteCount byteCount: Int, includesEndOfFile: Bool = false) -> Int {
         var digits = 8
-        var remaining = max(0, byteCount - 1) >> 32
+        let highestOffset = includesEndOfFile ? byteCount : max(0, byteCount - 1)
+        var remaining = highestOffset >> 32
         while remaining > 0 {
             digits += 1
             remaining >>= 4
@@ -345,7 +359,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
         let reshapedColumnViews = newBytesPerRow == bytesPerRow ? [hexadecimalColumnView] : columnViews
         bytesPerRow = newBytesPerRow
-        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount)
+        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount, includesEndOfFile: isInsertMode)
         for columnView in reshapedColumnViews {
             columnView.setLayout(
                 ColumnLayout(
@@ -402,9 +416,10 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     // What the columns are told apart from the selection, which they read for themselves.
     private func updateColumns() {
+        discardStalePendingNibble()
         for columnView in byteColumnViews {
             columnView.isActiveColumn = columnView.layout.kind == activeColumnKind
-            columnView.pendingNibble = columnView.layout.kind == .hexadecimal ? pendingNibble : nil
+            columnView.pendingNibble = columnView.layout.kind == .hexadecimal ? pendingNibble?.digit : nil
             columnView.markedText = columnView.layout.kind == .character ? markedText : nil
             columnView.isInsertMode = isInsertMode
         }
@@ -426,14 +441,21 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
             pendingNibble = nil
         }
         var selection = selection
-        selection.move(to: min(max(0, byteOffset), lastByteOffset), extending: extending)
+        let limit = isInsertMode && !extending ? provider.byteCount : lastByteOffset
+        selection.anchor = min(selection.anchor, lastByteOffset)
+        selection.move(to: min(max(0, byteOffset), limit), extending: extending)
         provider.selection = selection
     }
 
     public func select(byteRange: Range<Int>) {
+        let range = byteRange.clamped(to: 0 ..< provider.byteCount)
+        guard !range.isEmpty else {
+            moveHead(to: range.lowerBound, extending: false)
+            return
+        }
         provider.selection = ByteSelection(
-            anchor: byteRange.lowerBound,
-            head: max(byteRange.lowerBound, byteRange.upperBound - 1)
+            anchor: range.lowerBound,
+            head: range.upperBound - 1
         )
     }
 
@@ -525,6 +547,14 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         }
         pendingNibble = nil
         updateColumns()
+    }
+
+    private func discardStalePendingNibble() {
+        if let pendingNibble,
+           pendingNibble.selection != selection || pendingNibble.contentsChange != provider.contentsChange
+        {
+            self.pendingNibble = nil
+        }
     }
 
     override public func cancelOperation(_ sender: Any?) {
@@ -631,7 +661,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         pendingNibble = nil
         let range = isInsertMode ? selection.head ..< selection.head : selectedByteRange
         replaceBytes(in: range, with: bytes)
-        moveHead(to: range.lowerBound + bytes.count - 1, extending: false)
+        moveHead(to: range.lowerBound + bytes.count - (isInsertMode ? 0 : 1), extending: false)
     }
 
     // MARK: Caret
@@ -684,8 +714,10 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
             undoManager?.canUndo == true
         case #selector(redo(_:)):
             undoManager?.canRedo == true
-        case #selector(copy(_:)), #selector(cut(_:)):
-            provider.byteCount > 0
+        case #selector(copy(_:)):
+            !selectedByteRange.isEmpty
+        case #selector(cut(_:)):
+            editor != nil && !selectedByteRange.isEmpty
         case #selector(paste(_:)):
             pasteboardBytes() != nil
         default:
@@ -707,11 +739,14 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         characterColumnView.reloadRows(from: characterRowIndex)
         updateFrameSize()
         updateColumns()
+        if isInsertMode, selection.head == provider.byteCount {
+            scrollSelectionIntoView()
+        }
     }
 
     // A document that has grown may need another digit to give an address in.
     private func updateOffsetDigits() {
-        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount)
+        let offsetDigits = Self.offsetDigits(forByteCount: provider.byteCount, includesEndOfFile: isInsertMode)
         guard offsetDigits != self.offsetDigits else {
             return
         }
@@ -757,13 +792,14 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         else {
             return false
         }
-        if let highNibble = pendingNibble {
+        discardStalePendingNibble()
+        if let highNibble = pendingNibble?.digit {
             pendingNibble = nil
             write(byte: highNibble << 4 | digit, in: replacementRange(), advancing: true)
         } else {
             // NOTE: The document is left alone until the byte is whole, so typing one byte
             // is one step to undo. Until then the digit is only drawn.
-            pendingNibble = digit
+            pendingNibble = PendingNibble(digit: digit, selection: selection, contentsChange: provider.contentsChange)
             updateColumns()
         }
         return true
@@ -826,7 +862,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     override public func deleteBackward(_ sender: Any?) {
-        pendingNibble = nil
+        discardPendingNibble()
         let range = selection.isSingleByte
             ? max(0, selection.head - 1) ..< selection.head
             : selection.byteRange
@@ -838,7 +874,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     override public func deleteForward(_ sender: Any?) {
-        pendingNibble = nil
+        discardPendingNibble()
         let range = selection.isSingleByte
             ? selection.head ..< min(provider.byteCount, selection.head + 1)
             : selection.byteRange
@@ -937,7 +973,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     override public func moveToEndOfDocument(_ sender: Any?) {
-        moveHead(to: lastByteOffset, extending: false)
+        moveHead(to: provider.byteCount, extending: false)
     }
 
     private var bytesPerVisibleHeight: Int {
@@ -1053,7 +1089,7 @@ extension HexView {
     }
 
     public func selectedRange() -> NSRange {
-        let byteRange = selection.byteRange
+        let byteRange = selectedByteRange
         return NSRange(location: byteRange.lowerBound, length: byteRange.count)
     }
 

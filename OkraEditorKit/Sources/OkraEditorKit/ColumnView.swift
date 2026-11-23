@@ -150,6 +150,7 @@ public final class ColumnView: NSView {
     // A row of a different width means every location means something else, so the laid out
     // rows are thrown away rather than adjusted.
     public func setLayout(_ layout: ColumnLayout) {
+        let showsTrailingInsertionRow = contentManager.showsTrailingInsertionRow
         contentManager.forgetParagraphs()
         contentManager = ColumnContentManager(
             provider: contentManager.provider,
@@ -157,6 +158,7 @@ public final class ColumnView: NSView {
             font: contentManager.font,
             textColor: contentManager.textColor
         )
+        contentManager.showsTrailingInsertionRow = showsTrailingInsertionRow
         layoutManager.replace(contentManager)
         contentManager.primaryTextLayoutManager = layoutManager
 
@@ -261,7 +263,8 @@ public final class ColumnView: NSView {
             return nil
         }
         let byteOffset = rowIndex * layout.bytesPerRow + indexInRow
-        return byteOffset < contentManager.provider.byteCount ? byteOffset : nil
+        let byteCount = contentManager.provider.byteCount
+        return byteOffset < byteCount || (isInsertMode && byteOffset == byteCount) ? byteOffset : nil
     }
 
     // Asks TextKit where one step of movement lands, in bytes.
@@ -660,11 +663,12 @@ extension ColumnView {
 
     // The selection is held in bytes, and reads here as the characters those bytes occupy.
     override public func accessibilitySelectedTextRange() -> NSRange {
-        let byteRange = selection.byteRange
-        guard let first = characterIndex(ofByteAt: byteRange.lowerBound),
-              let last = characterIndex(ofByteAt: byteRange.upperBound - 1)
-        else {
+        let byteRange = selection.byteRange.clamped(to: 0 ..< contentManager.provider.byteCount)
+        guard let first = characterIndex(ofByteAt: byteRange.lowerBound) else {
             return NSRange(location: 0, length: 0)
+        }
+        guard !byteRange.isEmpty, let last = characterIndex(ofByteAt: byteRange.upperBound - 1) else {
+            return NSRange(location: first, length: 0)
         }
         return NSRange(location: first, length: last + layout.charactersPerByte - first)
     }

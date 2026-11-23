@@ -194,21 +194,40 @@ func `selecting a stored range after truncation keeps it within the document`() 
 
 @Test
 @MainActor
+func `an insertion point past the last byte cannot create a bookmark`() {
+    let state = stateWithBytes([0x41])
+    state.selection = ByteSelection(caretAt: 1)
+
+    state.addBookmark(byteRange: state.selection.byteRange)
+
+    #expect(state.selectedByteCount == 0)
+    #expect(state.bookmarks.isEmpty)
+}
+
+@Test
+@MainActor
 func `reverting to a shorter file clamps both selection endpoints`() throws {
     let document = HexDocument()
     let state = document.state
+    let undoManager = UndoManager()
+    undoManager.groupsByEvent = false
+    document.undoManager = undoManager
     let url = URL.temporaryDirectory.appending(component: "revert-\(UUID().uuidString).bin")
     defer {
         try? FileManager.default.removeItem(at: url)
     }
     try Data([0x41, 0x42]).write(to: url)
-    state.replaceBytes(in: 0 ..< 0, with: Data([0x41, 0x42, 0x43, 0x44]), undoManager: nil)
+    undoManager.beginUndoGrouping()
+    state.replaceBytes(in: 0 ..< 0, with: Data([0x41, 0x42, 0x43, 0x44]), undoManager: undoManager)
+    undoManager.endUndoGrouping()
     state.selection = ByteSelection(anchor: 3, head: 2)
 
     try document.revert(toContentsOf: url, ofType: "public.data")
 
     #expect(state.byteCount == 2)
     #expect(state.selection == ByteSelection(caretAt: 1))
+    #expect(!undoManager.canUndo)
+    #expect(!undoManager.canRedo)
 }
 
 private func keyEvent(_ characters: String) -> NSEvent {

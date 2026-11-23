@@ -54,6 +54,7 @@ final class HexDocumentState {
 
     // The same range is only worth marking once.
     func addBookmark(byteRange: Range<Int>) {
+        let byteRange = byteRange.clamped(to: 0 ..< byteCount)
         guard !byteRange.isEmpty, !bookmarks.contains(where: { $0.byteRange == byteRange }) else {
             return
         }

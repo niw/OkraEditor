@@ -21,6 +21,8 @@ public final class ColumnContentManager: NSTextContentManager {
     public var textColor: NSColor
     public var placeholderDotColor: NSColor = .controlAccentColor
 
+    var showsTrailingInsertionRow = false
+
     public init(provider: any HexContentProvider, layout: ColumnLayout, font: NSFont, textColor: NSColor) {
         self.provider = provider
         self.layout = layout
@@ -41,7 +43,10 @@ public final class ColumnContentManager: NSTextContentManager {
 
     // An empty document still shows one row, so there is always something to put a caret in.
     public var rowCount: Int {
-        max(1, (provider.byteCount + layout.bytesPerRow - 1) / layout.bytesPerRow)
+        let byteCount = provider.byteCount
+        let completeRows = byteCount / layout.bytesPerRow
+        let hasLastRow = showsTrailingInsertionRow || !byteCount.isMultiple(of: layout.bytesPerRow)
+        return max(1, completeRows + (hasLastRow ? 1 : 0))
     }
 
     var characterCount: Int {

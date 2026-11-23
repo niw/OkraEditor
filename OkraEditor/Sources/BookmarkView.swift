@@ -26,6 +26,7 @@ struct BookmarkView: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
+                    .disabled(state.selectedByteCount == 0)
 
                     Spacer()
                 }

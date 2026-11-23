@@ -193,10 +193,27 @@ extension PieceTable {
     // How much is read at a time while searching. The reads overlap by the length of the
     // pattern less one, so a match lying across two reads is still found.
     private static let searchWindow = 1 << 20
+    private static let cancellationInterval = 1 << 12
 
-    private static func matches(_ bytes: Data, at index: Int, pattern: Data, ignoringAsciiCase: Bool) -> Bool {
+    private static func searchWindowSize(patternCount: Int, rangeCount: Int) -> Int {
+        let overlap = patternCount - 1
+        // Long patterns need a larger window so each read still advances through new bytes.
+        let step = max(searchWindow - overlap, searchWindow / 2)
+        return overlap + min(step, rangeCount - overlap)
+    }
+
+    private static func matches(
+        _ bytes: Data,
+        at index: Int,
+        pattern: Data,
+        ignoringAsciiCase: Bool,
+        while shouldContinue: () -> Bool = { true }
+    ) -> Bool {
         let start = bytes.startIndex + index
         for offset in 0 ..< pattern.count {
+            guard offset == 0 || !offset.isMultiple(of: cancellationInterval) || shouldContinue() else {
+                return false
+            }
             let byte = bytes[start + offset]
             let wanted = pattern[pattern.startIndex + offset]
             if byte == wanted {
@@ -215,9 +232,10 @@ extension PieceTable {
             return nil
         }
 
+        let windowSize = Self.searchWindowSize(patternCount: pattern.count, rangeCount: range.count)
         var windowStart = range.lowerBound
-        while windowStart + pattern.count <= range.upperBound {
-            let windowEnd = min(windowStart + Self.searchWindow, range.upperBound)
+        while range.upperBound - windowStart >= pattern.count {
+            let windowEnd = windowStart + min(windowSize, range.upperBound - windowStart)
             let bytes = bytes(in: windowStart ..< windowEnd)
             let last = bytes.count - pattern.count
             if last >= 0 {
@@ -236,19 +254,39 @@ extension PieceTable {
     // Every place `pattern` occurs entirely within `range`, in order, for showing a list of
     // the matches rather than stepping from one to the next.
     public func allRanges(of pattern: Data, in range: Range<Int>, ignoringAsciiCase: Bool = false) -> [Range<Int>] {
+        allRanges(of: pattern, in: range, ignoringAsciiCase: ignoringAsciiCase, while: { true })
+    }
+
+    func allRanges(
+        of pattern: Data,
+        in range: Range<Int>,
+        ignoringAsciiCase: Bool,
+        while shouldContinue: () -> Bool
+    ) -> [Range<Int>] {
         guard !pattern.isEmpty, range.count >= pattern.count else {
             return []
         }
 
+        let windowSize = Self.searchWindowSize(patternCount: pattern.count, rangeCount: range.count)
         var matches: [Range<Int>] = []
         var windowStart = range.lowerBound
-        while windowStart + pattern.count <= range.upperBound {
-            let windowEnd = min(windowStart + Self.searchWindow, range.upperBound)
+        while range.upperBound - windowStart >= pattern.count {
+            guard shouldContinue() else {
+                return []
+            }
+            let windowEnd = windowStart + min(windowSize, range.upperBound - windowStart)
             let bytes = bytes(in: windowStart ..< windowEnd)
             let last = bytes.count - pattern.count
             if last >= 0 {
-                for index in 0 ... last where Self.matches(bytes, at: index, pattern: pattern, ignoringAsciiCase: ignoringAsciiCase) {
-                    matches.append((windowStart + index) ..< (windowStart + index + pattern.count))
+                for index in 0 ... last {
+                    guard (pattern.count < Self.cancellationInterval && !index.isMultiple(of: Self.cancellationInterval))
+                        || shouldContinue()
+                    else {
+                        return []
+                    }
+                    if Self.matches(bytes, at: index, pattern: pattern, ignoringAsciiCase: ignoringAsciiCase, while: shouldContinue) {
+                        matches.append((windowStart + index) ..< (windowStart + index + pattern.count))
+                    }
                 }
             }
             if windowEnd == range.upperBound {
@@ -265,9 +303,10 @@ extension PieceTable {
             return nil
         }
 
+        let windowSize = Self.searchWindowSize(patternCount: pattern.count, rangeCount: range.count)
         var windowEnd = range.upperBound
-        while windowEnd - pattern.count >= range.lowerBound {
-            let windowStart = max(windowEnd - Self.searchWindow, range.lowerBound)
+        while windowEnd - range.lowerBound >= pattern.count {
+            let windowStart = windowEnd - min(windowSize, windowEnd - range.lowerBound)
             let bytes = bytes(in: windowStart ..< windowEnd)
             let last = bytes.count - pattern.count
             if last >= 0 {

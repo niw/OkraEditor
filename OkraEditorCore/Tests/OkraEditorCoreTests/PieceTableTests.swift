@@ -255,6 +255,37 @@ func `finds a pattern across the reading window`() {
 }
 
 @Test
+func `finds patterns at and beyond the reading window size`() {
+    let windowSize = 1 << 20
+    for length in (windowSize - 1) ... (windowSize + 1) {
+        var pattern = Data(repeating: 0x41, count: length)
+        pattern[0] = 0x42
+        var pieceTable = PieceTable(Data([0x43]))
+        pieceTable.replaceSubrange(1 ..< 1, with: pattern)
+        pieceTable.replaceSubrange(pieceTable.count ..< pieceTable.count, with: Data([0x44]))
+
+        let range = 0 ..< pieceTable.count
+        let match = 1 ..< (length + 1)
+        #expect(pieceTable.firstRange(of: pattern, in: range) == match)
+        #expect(pieceTable.lastRange(of: pattern, in: range) == match)
+        #expect(pieceTable.allRanges(of: pattern, in: range) == [match])
+    }
+}
+
+@Test
+func `interrupting a scan drops partial matches and stops inside a large window`() {
+    let table = PieceTable(Data(repeating: 0x41, count: 10_000))
+    var checks = 0
+    let result = table.allRanges(of: Data([0x41]), in: 0 ..< table.count, ignoringAsciiCase: false) {
+        checks += 1
+        return checks < 3
+    }
+
+    #expect(checks == 3)
+    #expect(result.isEmpty)
+}
+
+@Test
 func `written contents are no longer changes to the file`() {
     var pieceTable = PieceTable(Data([0x41, 0x42]))
     pieceTable.replaceSubrange(1 ..< 1, with: Data([0x5A]))

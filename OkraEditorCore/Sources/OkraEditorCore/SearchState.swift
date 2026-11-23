@@ -89,25 +89,34 @@ public final class SearchState {
             guard !Task.isCancelled else {
                 return nil
             }
-            await search(in: state)
+            _ = await search(in: state)
             return nil
         }
     }
 
     /// Updates matches from the current document snapshot.
     ///
-    /// - Parameter state: The document to search.
-    private func search(in state: any SearchContentProvider) async {
+    /// Returns whether the search produced a result for the current document and query.
+    private func search(in state: any SearchContentProvider) async -> Bool {
+        guard !Task.isCancelled else {
+            return false
+        }
         let searchID = UUID()
         self.searchID = searchID
         isSearching = false
         guard let pattern else {
             matches = []
-            return
+            return true
         }
 
+        let contentsChange = state.contentsChange
+        let snapshot = state.snapshot()
+        let text = text
+        let kind = kind
+        let ignoresAsciiCase = ignoresAsciiCase
+        let withinSelection = withinSelection
         let selection = state.selection.byteRange
-        let byteCount = state.byteCount
+        let byteCount = snapshot.count
         if withinSelection, selectionSearchRange == nil {
             selectionSearchRange = selection
         }
@@ -115,24 +124,35 @@ public final class SearchState {
             .clamped(to: 0 ..< byteCount)
         guard range.count >= pattern.count else {
             matches = []
-            return
+            return true
         }
-        let snapshot = state.snapshot()
-        let ignoringAsciiCase = ignoresAsciiCase
+        let ignoringAsciiCase = kind == .text && ignoresAsciiCase
 
         isSearching = true
-        let found = await Task.detached {
-            snapshot.allRanges(of: pattern, in: range, ignoringAsciiCase: ignoringAsciiCase)
+        let worker = Task.detached {
+            snapshot.allRanges(of: pattern, in: range, ignoringAsciiCase: ignoringAsciiCase, while: { !Task.isCancelled })
         }
-        .value
+        let found = await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
         guard self.searchID == searchID else {
-            return
+            return false
         }
         isSearching = false
         guard !Task.isCancelled else {
-            return
+            return false
+        }
+        guard state.contentsChange == contentsChange,
+              self.text == text, self.kind == kind,
+              self.ignoresAsciiCase == ignoresAsciiCase, self.withinSelection == withinSelection
+        else {
+            matches = []
+            return false
         }
         matches = found
+        return true
     }
 
     /// Searches immediately and selects the next or previous match, wrapping at either end.
@@ -145,8 +165,7 @@ public final class SearchState {
     public func find(in state: any SearchContentProvider, forward: Bool) -> Task<Bool?, Never> {
         searchTask?.cancel()
         let task = Task<Bool?, Never> {
-            await search(in: state)
-            guard !Task.isCancelled else {
+            guard await search(in: state), !Task.isCancelled else {
                 return nil
             }
             let offset = state.selection.byteRange.lowerBound

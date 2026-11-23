@@ -64,3 +64,13 @@ func `reads from a slice that does not start at zero`() {
     #expect(UTF8Character.read(at: 0, in: bytes) == UTF8Character(byteCount: 3, scalar: "\u{3042}"))
     #expect(UTF8Character.start(at: 2, in: bytes) == 0)
 }
+
+@Test
+func `rejects offset extremes before indexing a slice`() {
+    let bytes = Data([0x41, 0x42]).dropFirst()
+    let unread = UTF8Character(byteCount: 0, scalar: nil)
+
+    for index in [Int.min, -1, bytes.count, Int.max] {
+        #expect(UTF8Character.read(at: index, in: bytes) == unread)
+    }
+}

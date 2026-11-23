@@ -31,10 +31,10 @@ public struct UTF8Character: Sendable, Equatable {
 
     // `index` counts from the beginning of `bytes`, whatever indices the slice itself uses.
     public static func read(at index: Int, in bytes: Data) -> UTF8Character {
-        let start = bytes.startIndex + index
-        guard index >= 0, start < bytes.endIndex else {
+        guard index >= 0, index < bytes.count else {
             return UTF8Character(byteCount: 0, scalar: nil)
         }
+        let start = bytes.startIndex + index
         let unread = UTF8Character(byteCount: 1, scalar: nil)
 
         let lead = bytes[start]
@@ -57,7 +57,7 @@ public struct UTF8Character: Sendable, Equatable {
             return unread
         }
 
-        guard start + byteCount <= bytes.endIndex else {
+        guard byteCount <= bytes.count - index else {
             return unread
         }
         for offset in 1 ..< byteCount {

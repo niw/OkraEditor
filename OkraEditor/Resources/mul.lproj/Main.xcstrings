@@ -10,6 +10,12 @@
             "state" : "new",
             "value" : "Find"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "検索"
+          }
         }
       }
     },
@@ -22,6 +28,12 @@
             "state" : "new",
             "value" : "Customize Toolbar…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ツールバーをカスタマイズ…"
+          }
         }
       }
     },
@@ -32,6 +44,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "OkraEditor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
             "value" : "OkraEditor"
           }
         }
@@ -46,6 +64,12 @@
             "state" : "new",
             "value" : "Transformations"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "変換"
+          }
         }
       }
     },
@@ -57,6 +81,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Spelling"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スペルと文法"
           }
         }
       }
@@ -70,6 +100,12 @@
             "state" : "new",
             "value" : "Speech"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スピーチ"
+          }
         }
       }
     },
@@ -81,6 +117,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Find"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "検索"
           }
         }
       }
@@ -94,6 +136,12 @@
             "state" : "new",
             "value" : "Enter Full Screen"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "フルスクリーンにする"
+          }
         }
       }
     },
@@ -105,6 +153,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Quit OkraEditor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "OkraEditorを終了"
           }
         }
       }
@@ -118,6 +172,12 @@
             "state" : "new",
             "value" : "About OkraEditor"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "OkraEditorについて"
+          }
         }
       }
     },
@@ -129,6 +189,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Edit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "編集"
           }
         }
       }
@@ -142,6 +208,12 @@
             "state" : "new",
             "value" : "Redo"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "やり直す"
+          }
         }
       }
     },
@@ -153,6 +225,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Substitutions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "自動置換"
           }
         }
       }
@@ -166,6 +244,12 @@
             "state" : "new",
             "value" : "Smart Copy/Paste"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スマートコピー/ペースト"
+          }
         }
       }
     },
@@ -177,6 +261,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Correct Spelling Automatically"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スペルを自動的に修正"
           }
         }
       }
@@ -190,6 +280,12 @@
             "state" : "new",
             "value" : "Print…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "プリント…"
+          }
         }
       }
     },
@@ -201,6 +297,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Window"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ウインドウ"
           }
         }
       }
@@ -214,6 +316,12 @@
             "state" : "new",
             "value" : "Main Menu"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "メインメニュー"
+          }
         }
       }
     },
@@ -225,6 +333,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "File"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ファイル"
           }
         }
       }
@@ -238,6 +352,12 @@
             "state" : "new",
             "value" : "Settings…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "設定…"
+          }
         }
       }
     },
@@ -249,6 +369,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Use Selection for Find"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "選択部分を検索に使用"
           }
         }
       }
@@ -262,6 +388,12 @@
             "state" : "new",
             "value" : "Save As…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "別名で保存…"
+          }
         }
       }
     },
@@ -273,6 +405,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Transformations"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "変換"
           }
         }
       }
@@ -286,6 +424,12 @@
             "state" : "new",
             "value" : "Smart Links"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スマートリンク"
+          }
         }
       }
     },
@@ -297,6 +441,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Make Lower Case"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "小文字にする"
           }
         }
       }
@@ -310,6 +460,12 @@
             "state" : "new",
             "value" : "File"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ファイル"
+          }
         }
       }
     },
@@ -321,6 +477,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Undo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "取り消す"
           }
         }
       }
@@ -334,6 +496,12 @@
             "state" : "new",
             "value" : "Spelling and Grammar"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スペルと文法"
+          }
         }
       }
     },
@@ -345,6 +513,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Close"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "閉じる"
           }
         }
       }
@@ -358,6 +532,12 @@
             "state" : "new",
             "value" : "Help"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ヘルプ"
+          }
         }
       }
     },
@@ -369,6 +549,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Substitutions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "自動置換"
           }
         }
       }
@@ -382,6 +568,12 @@
             "state" : "new",
             "value" : "OkraEditor Help"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "OkraEditorヘルプ"
+          }
         }
       }
     },
@@ -393,6 +585,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Paste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ペースト"
           }
         }
       }
@@ -406,6 +604,12 @@
             "state" : "new",
             "value" : "View"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "表示"
+          }
         }
       }
     },
@@ -417,6 +621,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Show Spelling and Grammar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スペルと文法を表示"
           }
         }
       }
@@ -430,6 +640,12 @@
             "state" : "new",
             "value" : "Text Replacement"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "テキストの置換"
+          }
         }
       }
     },
@@ -441,6 +657,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Smart Quotes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スマート引用符"
           }
         }
       }
@@ -454,6 +676,12 @@
             "state" : "new",
             "value" : "View"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "表示"
+          }
         }
       }
     },
@@ -465,6 +693,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check Document Now"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "書類を今すぐチェック"
           }
         }
       }
@@ -478,6 +712,12 @@
             "state" : "new",
             "value" : "Services"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "サービス"
+          }
         }
       }
     },
@@ -489,6 +729,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Open…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "開く…"
           }
         }
       }
@@ -502,6 +748,12 @@
             "state" : "new",
             "value" : "Revert to Saved"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "最後に保存した状態に戻す"
+          }
         }
       }
     },
@@ -514,8 +766,17 @@
             "state" : "new",
             "value" : "Show All"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "すべてを表示"
+          }
         }
       }
+    },
+    "Key" : {
+      "extractionState" : "manual"
     },
     "kIP-vf-haE.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Show Sidebar\"; ObjectID = \"kIP-vf-haE\";",
@@ -525,6 +786,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Show Sidebar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "サイドバーを表示"
           }
         }
       }
@@ -538,6 +805,12 @@
             "state" : "new",
             "value" : "Bring All to Front"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "すべてを手前に移動"
+          }
         }
       }
     },
@@ -549,6 +822,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check Grammar With Spelling"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スペルと一緒に文法をチェック"
           }
         }
       }
@@ -562,6 +841,12 @@
             "state" : "new",
             "value" : "Services"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "サービス"
+          }
         }
       }
     },
@@ -573,6 +858,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Open Recent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "最近使った項目を開く"
           }
         }
       }
@@ -586,6 +877,12 @@
             "state" : "new",
             "value" : "Hide OkraEditor"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "OkraEditorを非表示"
+          }
         }
       }
     },
@@ -597,6 +894,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Find Previous"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "前を検索"
           }
         }
       }
@@ -610,6 +913,12 @@
             "state" : "new",
             "value" : "Minimize"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "しまう"
+          }
         }
       }
     },
@@ -621,6 +930,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Stop Speaking"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "読み上げを停止"
           }
         }
       }
@@ -634,6 +949,12 @@
             "state" : "new",
             "value" : "Show Inspector"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "インスペクタを表示"
+          }
         }
       }
     },
@@ -645,6 +966,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Delete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "削除"
           }
         }
       }
@@ -658,6 +985,12 @@
             "state" : "new",
             "value" : "Save…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "保存…"
+          }
         }
       }
     },
@@ -669,6 +1002,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Find Next"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "次を検索"
           }
         }
       }
@@ -682,6 +1021,12 @@
             "state" : "new",
             "value" : "Page Setup…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ページ設定…"
+          }
         }
       }
     },
@@ -693,6 +1038,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Zoom"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "拡大/縮小"
           }
         }
       }
@@ -706,6 +1057,12 @@
             "state" : "new",
             "value" : "Check Spelling While Typing"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "入力中にスペルチェック"
+          }
         }
       }
     },
@@ -717,6 +1074,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Smart Dashes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スマートダッシュ記号"
           }
         }
       }
@@ -730,6 +1093,12 @@
             "state" : "new",
             "value" : "Select All"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "すべてを選択"
+          }
         }
       }
     },
@@ -741,6 +1110,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Jump to Selection"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "選択部分へジャンプ"
           }
         }
       }
@@ -754,6 +1129,12 @@
             "state" : "new",
             "value" : "Show Toolbar"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ツールバーを表示"
+          }
         }
       }
     },
@@ -765,6 +1146,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Window"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ウインドウ"
           }
         }
       }
@@ -778,6 +1165,12 @@
             "state" : "new",
             "value" : "Data Detectors"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "データ検出"
+          }
         }
       }
     },
@@ -789,6 +1182,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Open Recent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "最近使った項目を開く"
           }
         }
       }
@@ -802,6 +1201,12 @@
             "state" : "new",
             "value" : "Capitalize"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "語頭を大文字にする"
+          }
         }
       }
     },
@@ -812,6 +1217,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "OkraEditor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
             "value" : "OkraEditor"
           }
         }
@@ -826,6 +1237,12 @@
             "state" : "new",
             "value" : "Cut"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "カット"
+          }
         }
       }
     },
@@ -837,6 +1254,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Hide Others"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ほかを非表示"
           }
         }
       }
@@ -850,6 +1273,12 @@
             "state" : "new",
             "value" : "Make Upper Case"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "大文字にする"
+          }
         }
       }
     },
@@ -861,6 +1290,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Clear Menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "メニューを消去"
           }
         }
       }
@@ -874,6 +1309,12 @@
             "state" : "new",
             "value" : "Edit"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "編集"
+          }
         }
       }
     },
@@ -885,6 +1326,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "New"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "新規"
           }
         }
       }
@@ -898,6 +1345,12 @@
             "state" : "new",
             "value" : "Paste and Match Style"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ペーストしてスタイルを合わせる"
+          }
         }
       }
     },
@@ -909,6 +1362,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Help"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ヘルプ"
           }
         }
       }
@@ -922,6 +1381,12 @@
             "state" : "new",
             "value" : "Copy"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "コピー"
+          }
         }
       }
     },
@@ -933,6 +1398,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Speech"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "スピーチ"
           }
         }
       }
@@ -946,6 +1417,12 @@
             "state" : "new",
             "value" : "Find…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "検索…"
+          }
         }
       }
     },
@@ -957,6 +1434,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Find and Replace…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "検索と置換…"
           }
         }
       }
@@ -970,6 +1453,12 @@
             "state" : "new",
             "value" : "Start Speaking"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "読み上げを開始"
+          }
         }
       }
     },
@@ -981,6 +1470,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Show Substitutions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "自動置換を表示"
           }
         }
       }

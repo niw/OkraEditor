@@ -20,176 +20,592 @@
               }
             }
           }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld件一致"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Add Bookmark" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ブックマークを追加"
+          }
+        }
+      }
     },
     "Address" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "アドレス"
+          }
+        }
+      }
     },
     "ASCII" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASCII"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ASCII"
+          }
+        }
+      }
     },
     "Back" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "戻る"
+          }
+        }
+      }
     },
     "Back/Forward" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "戻る/進む"
+          }
+        }
+      }
     },
     "Background color:" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "背景色:"
+          }
+        }
+      }
     },
     "Big" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Big"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Big"
+          }
+        }
+      }
     },
     "Bookmarks" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ブックマーク"
+          }
+        }
+      }
     },
     "Byte order" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "バイトオーダー"
+          }
+        }
+      }
     },
     "Bytes per Group" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "グループあたりのバイト数"
+          }
+        }
+      }
     },
     "Change the editing mode" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "編集モードを変更"
+          }
+        }
+      }
     },
     "Change the number of bytes between the groups of a row" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "行内の各グループのバイト数を変更"
+          }
+        }
+      }
     },
     "Changed bytes:" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "変更されたバイト:"
+          }
+        }
+      }
     },
     "Characters" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "文字"
+          }
+        }
+      }
     },
     "Column shows" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "列の表示"
+          }
+        }
+      }
     },
     "Dec" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10進数"
+          }
+        }
+      }
     },
     "Delete Bookmark" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ブックマークを削除"
+          }
+        }
+      }
     },
     "Find" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "検索"
+          }
+        }
+      }
     },
     "Forward" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "進む"
+          }
+        }
+      }
     },
     "General" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "一般"
+          }
+        }
+      }
     },
     "Hex" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16進数"
+          }
+        }
+      }
     },
     "Hexadecimal" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "16進数"
+          }
+        }
+      }
     },
     "Hide the Inspector" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "インスペクタを非表示"
+          }
+        }
+      }
     },
     "Hide the Sidebar" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "サイドバーを非表示"
+          }
+        }
+      }
     },
     "Highlight changed bytes" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "変更されたバイトをハイライト"
+          }
+        }
+      }
     },
     "Ignore Case" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "大文字/小文字を無視"
+          }
+        }
+      }
     },
     "In Selection" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "選択範囲のみ"
+          }
+        }
+      }
     },
     "Insert" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "挿入"
+          }
+        }
+      }
     },
     "Insert/Overwrite" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "挿入/上書き"
+          }
+        }
+      }
     },
     "Inspector" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "インスペクタ"
+          }
+        }
+      }
     },
     "Int8" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Int8"
+          }
+        }
+      }
     },
     "Int16" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Int16"
+          }
+        }
+      }
     },
     "Int32" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Int32"
+          }
+        }
+      }
     },
     "Little" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Little"
+          }
+        }
+      }
     },
     "No Bookmarks" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ブックマークなし"
+          }
+        }
+      }
     },
     "Not Found" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "見つかりませんでした"
+          }
+        }
+      }
     },
     "Options" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "オプション"
+          }
+        }
+      }
     },
     "Overwrite" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "上書き"
+          }
+        }
+      }
     },
     "Pane" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "パネル"
+          }
+        }
+      }
     },
     "Position" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "位置"
+          }
+        }
+      }
     },
     "Radix" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "基数"
+          }
+        }
+      }
     },
     "Searching…" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "検索中…"
+          }
+        }
+      }
     },
     "Select bytes, then add them to bookmarks." : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "バイトを選択してブックマークに追加します。"
+          }
+        }
+      }
     },
     "Selection" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "選択範囲"
+          }
+        }
+      }
     },
     "Show the %@ pane" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@パネルを表示"
+          }
+        }
+      }
     },
     "Show the Inspector" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "インスペクタを表示"
+          }
+        }
+      }
     },
     "Show the Sidebar" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "サイドバーを表示"
+          }
+        }
+      }
     },
     "Sidebar" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "サイドバー"
+          }
+        }
+      }
     },
     "Text" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "テキスト"
+          }
+        }
+      }
     },
     "Type an even number of hexadecimal digits." : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "16進数は偶数桁で入力してください。"
+          }
+        }
+      }
     },
     "UInt8" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "UInt8"
+          }
+        }
+      }
     },
     "UInt16" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "UInt16"
+          }
+        }
+      }
     },
     "UInt32" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "UInt32"
+          }
+        }
+      }
     },
     "UTF-8" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "UTF-8"
+          }
+        }
+      }
     },
     "UTF-16" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "UTF-16"
+          }
+        }
+      }
     },
     "Values" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "値"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

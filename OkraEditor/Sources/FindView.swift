@@ -74,6 +74,7 @@ private struct SearchInputView: View {
                     }
                 }
                 .focused($isSearchFocused)
+                .controlSize(.regular)
         }
         .controlSize(.small)
         .onDisappear {

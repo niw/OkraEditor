@@ -31,7 +31,7 @@ struct HexViewRepresentable: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = true
 
-        let hexView = HexView(provider: state, font: Self.font)
+        let hexView = HexView(provider: state, groupWidth: settings.groupWidth, font: Self.font)
         scrollView.documentView = hexView
 
         return scrollView
@@ -51,7 +51,7 @@ struct HexViewRepresentable: NSViewRepresentable {
         // Setting these reads every row again, so each only takes what it is given when it
         // differs.
         hexView.characterEncoding = state.characterEncoding
-        hexView.groupWidth = state.groupWidth
+        hexView.groupWidth = settings.groupWidth
         hexView.isInsertMode = state.isInsertMode
 
         hexView.addedBackgroundColor = settings.highlightsChangedBytes ? settings.changedByteBackgroundColor : .clear

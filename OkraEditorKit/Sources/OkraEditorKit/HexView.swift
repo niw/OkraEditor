@@ -66,11 +66,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     public private(set) var bytesPerRow: Int
 
-    /// How many bytes go between the gaps that divide a row.
-    ///
-    /// NOTE: A row holds a whole number of groups, so this decides how wide a row is as well.
-    /// Setting it builds every row again, since a row of eight bytes and a row of two groups of
-    /// four are not the same text, and the rows already laid out say the old one.
+    /// How the bytes on a row are grouped.
     public var groupWidth: ByteGroupWidth = .eight {
         didSet {
             guard groupWidth != oldValue else {
@@ -116,7 +112,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
             ColumnLayout(
                 kind: kind,
                 bytesPerRow: bytesPerRow,
-                bytesPerGroup: groupWidth.byteCount,
+                bytesPerGroup: groupWidth.byteCount ?? bytesPerRow,
                 offsetDigits: offsetDigits
             )
         }
@@ -257,30 +253,37 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         )
     }
 
-    // How much a row grows by. At least eight bytes, so the offsets of the rows stay on round
-    // numbers however finely the bytes are grouped.
-    private static func bytesPerRowStep(groupWidth: ByteGroupWidth) -> Int {
-        max(groupWidth.byteCount, 8)
+    // Keep row offsets aligned to eight bytes when grouping permits it.
+    private static func bytesPerRowStep(bytesPerGroup: Int) -> Int {
+        8.isMultiple(of: bytesPerGroup) ? 8 : bytesPerGroup
     }
 
     private static func wholeRow(ofBytes bytes: Int, groupWidth: ByteGroupWidth) -> Int {
-        let step = bytesPerRowStep(groupWidth: groupWidth)
+        let step = groupWidth.byteCount.map(bytesPerRowStep(bytesPerGroup:)) ?? 1
         return max(step, bytes / step * step)
     }
 
     /// Returns the most bytes a row can hold within the given width, in whole groups.
     ///
     /// - Parameter width: The available width, including the container inset.
-    /// - Returns: The number of bytes per row, with a minimum of one step of at least eight bytes.
+    /// - Returns: The number of bytes per row, with a minimum of one group.
     public func bytesPerRow(fitting width: CGFloat) -> Int {
         let characterWidth = hexadecimalColumnView.characterWidth
-        let bytesPerGroup = groupWidth.byteCount
-        let step = Self.bytesPerRowStep(groupWidth: groupWidth)
+        let spacing = Self.columnSpacing * 2 + containerInset.left + containerInset.right
+        let digits = offsetDigits
+        guard let bytesPerGroup = groupWidth.byteCount else {
+            guard characterWidth > 0 else {
+                return 1
+            }
+            // Each byte takes two hex digits, a space and a character cell. The final space is omitted.
+            let availableCharacters = (width - spacing) / characterWidth - CGFloat(digits)
+            let count = ((availableCharacters + 1) / 4).rounded(.down)
+            return max(1, Int(exactly: count) ?? 1)
+        }
+        let step = Self.bytesPerRowStep(bytesPerGroup: bytesPerGroup)
         guard characterWidth > 0 else {
             return step
         }
-        let spacing = Self.columnSpacing * 2 + containerInset.left + containerInset.right
-        let digits = offsetDigits
 
         var fitting = step
         var candidate = step
@@ -341,18 +344,18 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         guard let width = visibleWidth else {
             return
         }
-        let fitting = bytesPerRow(fitting: width)
-        guard fitting != bytesPerRow else {
-            return
-        }
-
-        reshapeRows(toBytesPerRow: fitting)
+        reshapeRows(toBytesPerRow: bytesPerRow(fitting: width))
     }
 
     // Builds again the columns the new shape changes, keeping the top row where it is and a
     // visible caret visible. Only the hexadecimal column shows the gaps, so the others are left
     // as they are when the rows keep their length.
     private func reshapeRows(toBytesPerRow newBytesPerRow: Int) {
+        let bytesPerGroup = groupWidth.byteCount ?? newBytesPerRow
+        guard newBytesPerRow != bytesPerRow || bytesPerGroup != hexadecimalColumnView.layout.bytesPerGroup else {
+            return
+        }
+
         // These read the old shape, so they have to be found before the rows change.
         let topByteOffset = topByteOffset
         let isCaretVisible = caretFrame.map(unobscuredRect.intersects) ?? false
@@ -365,7 +368,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
                 ColumnLayout(
                     kind: columnView.layout.kind,
                     bytesPerRow: bytesPerRow,
-                    bytesPerGroup: groupWidth.byteCount,
+                    bytesPerGroup: bytesPerGroup,
                     offsetDigits: offsetDigits,
                     characterEncoding: columnView.layout.characterEncoding
                 )
@@ -753,6 +756,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         var layout = offsetColumnView.layout
         layout.offsetDigits = offsetDigits
         offsetColumnView.setLayout(layout)
+        updateColumnsForVisibleWidth()
     }
 
     private func replaceBytes(in range: Range<Int>, with bytes: Data) {

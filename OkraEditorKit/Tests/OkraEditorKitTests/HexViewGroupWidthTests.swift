@@ -51,17 +51,62 @@ private func makeScrollView(
 
 @Test
 @MainActor
-func `keeps rows whole and their offsets round at any width`() {
+func `keeps rows whole and their offsets round at any width`() throws {
     let hexView = HexView(provider: Provider())
 
-    for groupWidth in ByteGroupWidth.allCases {
+    for groupWidth in ByteGroupWidth.presets {
         hexView.groupWidth = groupWidth
+        let bytesPerGroup = try #require(groupWidth.byteCount)
         for width in stride(from: CGFloat(100), through: 2000, by: 7) {
             let bytesPerRow = hexView.bytesPerRow(fitting: width)
-            #expect(bytesPerRow % groupWidth.byteCount == 0)
+            #expect(bytesPerRow % bytesPerGroup == 0)
             #expect(bytesPerRow % 8 == 0)
         }
     }
+}
+
+@Test(arguments: [2, 3, 7, 31, 32])
+@MainActor
+func `keeps custom groups whole when the width changes`(byteCount: Int) {
+    let hexView = HexView(provider: Provider(), groupWidth: .custom(byteCount))
+    let scrollView = makeScrollView(documentView: hexView)
+
+    #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == byteCount)
+    #expect(hexView.bytesPerRow.isMultiple(of: byteCount))
+
+    scrollView.setFrameSize(CGSize(width: 1200, height: 400))
+    scrollView.tile()
+
+    #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == byteCount)
+    #expect(hexView.bytesPerRow.isMultiple(of: byteCount))
+    #expect(hexView.bytesPerRow == hexView.bytesPerRow(fitting: scrollView.contentView.bounds.width))
+}
+
+@Test
+@MainActor
+func `fits the viewport a byte at a time with one group per row`() {
+    let hexView = HexView(provider: Provider())
+    let scrollView = makeScrollView(documentView: hexView)
+    let width = scrollView.contentView.bounds.width
+
+    hexView.groupWidth = .fit
+
+    let rowWidth = hexView.frame.width
+    let bytesPerRow = hexView.bytesPerRow
+    let byteWidth = 4 * hexView.hexadecimalColumnView.characterWidth
+    #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == bytesPerRow)
+    #expect(rowWidth <= width)
+    #expect(rowWidth + byteWidth > width)
+
+    scrollView.setFrameSize(CGSize(width: width + byteWidth, height: 400))
+    scrollView.tile()
+
+    #expect(hexView.bytesPerRow == bytesPerRow + 1)
+    #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == hexView.bytesPerRow)
+
+    hexView.groupWidth = .custom(7)
+    #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == 7)
+    #expect(hexView.bytesPerRow.isMultiple(of: 7))
 }
 
 @Test

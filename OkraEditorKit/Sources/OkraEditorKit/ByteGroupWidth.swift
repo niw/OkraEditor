@@ -5,29 +5,33 @@
 //  Created by Yoshimasa Niwa on 10/12/26.
 //
 
-import Foundation
+/// How the hexadecimal column groups the bytes on a row. Fit uses one group per row.
+public enum ByteGroupWidth: Hashable, Sendable {
+    case fit
+    case two
+    case four
+    case eight
+    case sixteen
+    case custom(Int)
 
-// How many bytes go between the gaps that divide a row of the hexadecimal column.
-//
-//     2   00 01  02 03  04 05  06 07
-//     4   00 01 02 03  04 05 06 07
-//     8   00 01 02 03 04 05 06 07  08 09 0A 0B 0C 0D 0E 0F
-//    16   00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
-//
-// A group is what a row is measured in: a row holds a whole number of them, and a row that no
-// longer fits the window is dropped to the next width that does. The character column has no
-// gaps to divide it, and the offset column shows no bytes, so neither reads this.
-public enum ByteGroupWidth: Int, Sendable, CaseIterable, Identifiable {
-    case two = 2
-    case four = 4
-    case eight = 8
-    case sixteen = 16
+    public static let presets: [Self] = [.two, .four, .eight, .sixteen]
 
-    public var id: Int {
-        rawValue
-    }
+    public static let customRange = 2 ... 32
 
-    public var byteCount: Int {
-        rawValue
+    public var byteCount: Int? {
+        switch self {
+        case .fit:
+            nil
+        case .two:
+            2
+        case .four:
+            4
+        case .eight:
+            8
+        case .sixteen:
+            16
+        case .custom(let byteCount):
+            min(max(byteCount, Self.customRange.lowerBound), Self.customRange.upperBound)
+        }
     }
 }

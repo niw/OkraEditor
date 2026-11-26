@@ -1,0 +1,48 @@
+//
+//  AppSettingsTests.swift
+//  OkraEditorTests
+//
+
+import Foundation
+import OkraEditorKit
+import Testing
+@testable
+import OkraEditor
+
+@Test(arguments: [
+    (ByteGroupWidth.fit, "fit"),
+    (.two, "2"),
+    (.four, "4"),
+    (.eight, "8"),
+    (.sixteen, "16"),
+    (.custom(2), "custom:2"),
+    (.custom(7), "custom:7"),
+    (.custom(8), "custom:8"),
+    (.custom(32), "custom:32"),
+])
+@MainActor
+func `restores the selected byte grouping from user defaults`(groupWidth: ByteGroupWidth, savedValue: String) throws {
+    let suite = "at.niw.OkraEditorTests.\(UUID())"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer {
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    AppSettings(userDefaults: defaults).groupWidth = groupWidth
+
+    #expect(defaults.string(forKey: "byteGroupWidth") == savedValue)
+    #expect(AppSettings(userDefaults: defaults).groupWidth == groupWidth)
+}
+
+@Test(arguments: [nil, "unknown", "7", "custom:", "custom:1", "custom:33"] as [String?])
+@MainActor
+func `uses the eight byte preset when the stored byte grouping is missing or invalid`(savedValue: String?) throws {
+    let suite = "at.niw.OkraEditorTests.\(UUID())"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer {
+        defaults.removePersistentDomain(forName: suite)
+    }
+    defaults.set(savedValue, forKey: "byteGroupWidth")
+
+    #expect(AppSettings(userDefaults: defaults).groupWidth == .eight)
+}

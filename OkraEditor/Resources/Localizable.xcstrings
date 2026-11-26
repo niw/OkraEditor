@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld bytes" : {
+      "comment" : "Number of bytes in a hexadecimal group.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld byte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld matches" : {
       "localizations" : {
         "en" : {
@@ -54,6 +77,9 @@
           }
         }
       }
+    },
+    "Apply" : {
+
     },
     "ASCII" : {
       "localizations" : {
@@ -135,6 +161,9 @@
         }
       }
     },
+    "Cancel" : {
+
+    },
     "Change the editing mode" : {
       "localizations" : {
         "ja" : {
@@ -185,6 +214,9 @@
         }
       }
     },
+    "Custom…" : {
+
+    },
     "Dec" : {
       "localizations" : {
         "ja" : {
@@ -205,6 +237,9 @@
         }
       }
     },
+    "Enter a value from %lld to %lld." : {
+
+    },
     "Find" : {
       "localizations" : {
         "ja" : {
@@ -214,6 +249,9 @@
           }
         }
       }
+    },
+    "Fit" : {
+
     },
     "Forward" : {
       "localizations" : {

@@ -17,6 +17,7 @@ final class AppSettings {
     private enum UserDefaultsKey: String {
         case highlightsChangedBytes
         case changedByteBackgroundColor
+        case groupWidth = "byteGroupWidth"
     }
 
     private let userDefaults: UserDefaults?
@@ -38,11 +39,19 @@ final class AppSettings {
         }
     }
 
+    var groupWidth: ByteGroupWidth {
+        didSet {
+            userDefaults?.set(groupWidth.defaultsValue, forKey: UserDefaultsKey.groupWidth.rawValue)
+        }
+    }
+
     // TODO: Dependency injection at storage level or interface level.
     init(userDefaults: UserDefaults? = nil) {
         self.userDefaults = userDefaults
 
         highlightsChangedBytes = userDefaults?.object(forKey: UserDefaultsKey.highlightsChangedBytes.rawValue) as? Bool ?? true
+        let savedGroupWidth = userDefaults?.object(forKey: UserDefaultsKey.groupWidth.rawValue) as? String
+        groupWidth = savedGroupWidth.flatMap(ByteGroupWidth.init(defaultsValue:)) ?? .eight
 
         if let data = userDefaults?.data(forKey: UserDefaultsKey.changedByteBackgroundColor.rawValue),
            !data.isEmpty,
@@ -51,6 +60,50 @@ final class AppSettings {
             changedByteBackgroundColor = color
         } else {
             changedByteBackgroundColor = .systemCyan.withAlphaComponent(0.2)
+        }
+    }
+}
+
+private extension ByteGroupWidth {
+    static let customDefaultsPrefix = "custom:"
+
+    init?(defaultsValue: String) {
+        switch defaultsValue {
+        case "fit":
+            self = .fit
+        case "2":
+            self = .two
+        case "4":
+            self = .four
+        case "8":
+            self = .eight
+        case "16":
+            self = .sixteen
+        default:
+            guard defaultsValue.hasPrefix(Self.customDefaultsPrefix),
+                  let byteCount = Int(defaultsValue.dropFirst(Self.customDefaultsPrefix.count)),
+                  Self.customRange.contains(byteCount)
+            else {
+                return nil
+            }
+            self = .custom(byteCount)
+        }
+    }
+
+    var defaultsValue: String {
+        switch self {
+        case .fit:
+            "fit"
+        case .two:
+            "2"
+        case .four:
+            "4"
+        case .eight:
+            "8"
+        case .sixteen:
+            "16"
+        case .custom(let byteCount):
+            "\(Self.customDefaultsPrefix)\(byteCount)"
         }
     }
 }

@@ -67,7 +67,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     public private(set) var bytesPerRow: Int
 
     /// How the bytes on a row are grouped.
-    public var groupWidth: ByteGroupWidth = .eight {
+    public var groupWidth: ByteGroupWidth = .four {
         didSet {
             guard groupWidth != oldValue else {
                 return
@@ -97,7 +97,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     public init(
         provider: any HexContentProvider,
         bytesPerRow: Int = 16,
-        groupWidth: ByteGroupWidth = .eight,
+        groupWidth: ByteGroupWidth = .four,
         font: NSFont = .monospacedSystemFont(ofSize: 0, weight: .regular)
     ) {
         self.provider = provider

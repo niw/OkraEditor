@@ -37,7 +37,7 @@ func `restores the selected byte grouping from user defaults`(groupWidth: ByteGr
 
 @Test(arguments: [nil, "unknown", "7", "custom:", "custom:0", "custom:33"] as [String?])
 @MainActor
-func `uses the eight byte preset when the stored byte grouping is missing or invalid`(savedValue: String?) throws {
+func `uses the four byte preset when the stored byte grouping is missing or invalid`(savedValue: String?) throws {
     let suite = "at.niw.OkraEditorTests.\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer {
@@ -45,5 +45,5 @@ func `uses the eight byte preset when the stored byte grouping is missing or inv
     }
     defaults.set(savedValue, forKey: "byteGroupWidth")
 
-    #expect(AppSettings(userDefaults: defaults).groupWidth == .eight)
+    #expect(AppSettings(userDefaults: defaults).groupWidth == .four)
 }

@@ -99,7 +99,7 @@ struct HexDocumentView: View {
                 }
         }
         .sheet(isPresented: $isCustomGroupWidthPresented) {
-            CustomByteGroupWidthSheet(byteCount: settings.groupWidth.byteCount ?? 8, locale: locale) { byteCount in
+            CustomByteGroupWidthSheet(byteCount: settings.groupWidth.byteCount ?? 4, locale: locale) { byteCount in
                 settings.groupWidth = .custom(byteCount)
             }
         }

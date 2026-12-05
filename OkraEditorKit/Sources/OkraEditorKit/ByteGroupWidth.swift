@@ -16,7 +16,24 @@ public enum ByteGroupWidth: Hashable, Sendable {
 
     public static let presets: [Self] = [.two, .four, .eight, .sixteen]
 
-    public static let customRange = 2 ... 32
+    public static let customRange = 1 ... 32
+
+    public init?(byteCount: Int) {
+        switch byteCount {
+        case 2:
+            self = .two
+        case 4:
+            self = .four
+        case 8:
+            self = .eight
+        case 16:
+            self = .sixteen
+        case Self.customRange:
+            self = .custom(byteCount)
+        default:
+            return nil
+        }
+    }
 
     public var byteCount: Int? {
         switch self {
@@ -31,7 +48,7 @@ public enum ByteGroupWidth: Hashable, Sendable {
         case .sixteen:
             16
         case .custom(let byteCount):
-            min(max(byteCount, Self.customRange.lowerBound), Self.customRange.upperBound)
+            byteCount
         }
     }
 }

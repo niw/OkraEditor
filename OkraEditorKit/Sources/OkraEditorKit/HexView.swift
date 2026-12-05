@@ -255,7 +255,8 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     // Keep row offsets aligned to eight bytes when grouping permits it.
     private static func bytesPerRowStep(bytesPerGroup: Int) -> Int {
-        8.isMultiple(of: bytesPerGroup) ? 8 : bytesPerGroup
+        precondition(bytesPerGroup > 0)
+        return 8.isMultiple(of: bytesPerGroup) ? 8 : bytesPerGroup
     }
 
     private static func wholeRow(ofBytes bytes: Int, groupWidth: ByteGroupWidth) -> Int {

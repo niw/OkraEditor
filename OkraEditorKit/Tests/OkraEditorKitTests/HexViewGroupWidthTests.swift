@@ -65,7 +65,7 @@ func `keeps rows whole and their offsets round at any width`() throws {
     }
 }
 
-@Test(arguments: [2, 3, 7, 31, 32])
+@Test(arguments: [1, 2, 3, 7, 31, 32])
 @MainActor
 func `keeps custom groups whole when the width changes`(byteCount: Int) {
     let hexView = HexView(provider: Provider(), groupWidth: .custom(byteCount))

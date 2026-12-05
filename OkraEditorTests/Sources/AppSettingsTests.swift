@@ -15,6 +15,7 @@ import OkraEditor
     (.four, "4"),
     (.eight, "8"),
     (.sixteen, "16"),
+    (.custom(1), "custom:1"),
     (.custom(2), "custom:2"),
     (.custom(7), "custom:7"),
     (.custom(8), "custom:8"),
@@ -34,7 +35,7 @@ func `restores the selected byte grouping from user defaults`(groupWidth: ByteGr
     #expect(AppSettings(userDefaults: defaults).groupWidth == groupWidth)
 }
 
-@Test(arguments: [nil, "unknown", "7", "custom:", "custom:1", "custom:33"] as [String?])
+@Test(arguments: [nil, "unknown", "7", "custom:", "custom:0", "custom:33"] as [String?])
 @MainActor
 func `uses the eight byte preset when the stored byte grouping is missing or invalid`(savedValue: String?) throws {
     let suite = "at.niw.OkraEditorTests.\(UUID())"

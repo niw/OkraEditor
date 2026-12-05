@@ -196,14 +196,14 @@ private struct CustomByteGroupWidthView: View {
                     .labelsHidden()
                 }
             }
-            
+
             HStack {
                 Spacer()
-                
+
                 Button(role: .cancel) {
                     dismiss()
                 }
-                
+
                 Button("OK", role: .confirm) {
                     if let newGroupWidth {
                         groupWidth = newGroupWidth

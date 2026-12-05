@@ -1,29 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld bytes" : {
-      "comment" : "Number of bytes in a hexadecimal group.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld byte"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld bytes"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld matches" : {
       "localizations" : {
         "en" : {
@@ -77,9 +54,6 @@
           }
         }
       }
-    },
-    "Apply" : {
-
     },
     "ASCII" : {
       "localizations" : {
@@ -161,8 +135,15 @@
         }
       }
     },
-    "Cancel" : {
-
+    "Bytes:" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バイト:"
+          }
+        }
+      }
     },
     "Change the editing mode" : {
       "localizations" : {
@@ -215,7 +196,14 @@
       }
     },
     "Custom…" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタム…"
+          }
+        }
+      }
     },
     "Dec" : {
       "localizations" : {
@@ -237,9 +225,6 @@
         }
       }
     },
-    "Enter a value from %lld to %lld." : {
-
-    },
     "Find" : {
       "localizations" : {
         "ja" : {
@@ -251,7 +236,14 @@
       }
     },
     "Fit" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動調整"
+          }
+        }
+      }
     },
     "Forward" : {
       "localizations" : {
@@ -429,6 +421,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "見つかりませんでした"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }

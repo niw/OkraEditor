@@ -20,9 +20,6 @@ struct HexDocumentView: View {
     @Environment(AppSettings.self)
     private var settings
 
-    @Environment(\.locale)
-    private var locale
-
     @State
     private var columnVisibility: NavigationSplitViewVisibility = .detailOnly
     @State
@@ -33,6 +30,8 @@ struct HexDocumentView: View {
     var body: some View {
         @Bindable
         var state = state
+        @Bindable
+        var settings = settings
 
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView()
@@ -78,7 +77,7 @@ struct HexDocumentView: View {
                     }
 
                     ToolbarItem(id: "groupWidth", placement: .primaryAction) {
-                        groupWidthMenu
+                        ByteGroupWidthMenu(selection: $settings.groupWidth, isCustomPresented: $isCustomGroupWidthPresented)
                     }
                 }
         }
@@ -99,9 +98,9 @@ struct HexDocumentView: View {
                 }
         }
         .sheet(isPresented: $isCustomGroupWidthPresented) {
-            CustomByteGroupWidthSheet(byteCount: settings.groupWidth.byteCount ?? 4, locale: locale) { byteCount in
-                settings.groupWidth = .custom(byteCount)
-            }
+            CustomByteGroupWidthView(groupWidth: $settings.groupWidth)
+                .fixedSize()
+                .scenePadding()
         }
         .onChange(of: state.contentsChange) {
             searchState.scheduleSearch(in: state)
@@ -111,146 +110,121 @@ struct HexDocumentView: View {
         }
         .animation(.default, value: columnVisibility)
     }
+}
 
-    private var groupWidthMenu: some View {
+private struct ByteGroupWidthMenu: View {
+    @Binding
+    var selection: ByteGroupWidth
+    @Binding
+    var isCustomPresented: Bool
+
+    var body: some View {
         Menu {
-            groupWidthOption(.fit)
-            ForEach(ByteGroupWidth.presets, id: \.self) { groupWidth in
-                groupWidthOption(groupWidth)
-            }
-            Button {
-                isCustomGroupWidthPresented = true
-            } label: {
-                if case .custom = settings.groupWidth {
-                    Label("Custom…", systemImage: "checkmark")
-                } else {
-                    Text("Custom…")
+            Picker("Bytes per Group", selection: $selection) {
+                Text(ByteGroupWidth.fit.valueLabel)
+                    .tag(ByteGroupWidth.fit)
+
+                Divider()
+
+                ForEach(ByteGroupWidth.presets, id: \.self) { groupWidth in
+                    Text(groupWidth.valueLabel)
                 }
             }
+            .pickerStyle(.inline)
+            .labelsHidden()
+
+            Button("Custom…") {
+                isCustomPresented = true
+            }
         } label: {
-            groupWidthLabel(settings.groupWidth)
+            Text(selection.valueLabel)
         }
-        .menuOrder(.fixed)
+        .monospacedDigit()
         .help("Change the number of bytes between the groups of a row")
         .accessibilityLabel("Bytes per Group")
-        .accessibilityValue(groupWidthLabel(settings.groupWidth))
-    }
-
-    private func groupWidthOption(_ groupWidth: ByteGroupWidth) -> some View {
-        Button {
-            settings.groupWidth = groupWidth
-        } label: {
-            if settings.groupWidth == groupWidth {
-                Label {
-                    groupWidthLabel(groupWidth)
-                } icon: {
-                    Image(systemName: "checkmark")
-                }
-            } else {
-                groupWidthLabel(groupWidth)
-            }
-        }
-    }
-
-    private func groupWidthLabel(_ groupWidth: ByteGroupWidth) -> Text {
-        if let byteCount = groupWidth.byteCount {
-            Text("\(byteCount) bytes", comment: "Number of bytes in a hexadecimal group.")
-                .monospacedDigit()
-        } else {
-            Text("Fit")
-        }
+        .accessibilityValue(selection.valueLabel)
     }
 }
 
-private struct CustomByteGroupWidthSheet: View {
+private struct CustomByteGroupWidthView: View {
+    @Binding
+    var groupWidth: ByteGroupWidth
+
     @Environment(\.dismiss)
     private var dismiss
 
-    @FocusState
-    private var isByteCountFocused: Bool
     @State
-    private var input: String
+    private var text: String
 
-    private let initialByteCount: Int
-    private let numberFormat: IntegerFormatStyle<Int>
-    private let onApply: (Int) -> Void
+    private static let defaultByteCount = 4
 
-    init(byteCount: Int, locale: Locale, onApply: @escaping (Int) -> Void) {
-        let numberFormat = IntegerFormatStyle<Int>.number.locale(locale)
-        initialByteCount = byteCount
-        self.numberFormat = numberFormat
-        self.onApply = onApply
-        _input = State(initialValue: byteCount.formatted(numberFormat))
+    init(groupWidth: Binding<ByteGroupWidth>) {
+        _groupWidth = groupWidth
+        text = groupWidth.wrappedValue.byteCount.map(String.init) ?? ""
     }
 
-    private var parsedByteCount: Int? {
-        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+    private var byteCount: Int? {
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !input.isEmpty else {
+            return Self.defaultByteCount
+        }
         // The number parser can accept a prefix of the input.
-        guard text.unicodeScalars.allSatisfy({ $0.properties.numericType == .decimal }) else {
+        guard input.unicodeScalars.allSatisfy({ $0.properties.numericType == .decimal }) else {
             return nil
         }
-        return try? Int(text, format: numberFormat, lenient: false)
+        return try? Int(input, format: .number, lenient: false)
     }
 
-    private var stepperValue: Binding<Int> {
-        let range = ByteGroupWidth.customRange
-        return Binding(
-            get: {
-                min(max(parsedByteCount ?? initialByteCount, range.lowerBound), range.upperBound)
-            },
-            set: {
-                input = $0.formatted(numberFormat)
-            }
-        )
+    private var newGroupWidth: ByteGroupWidth? {
+        byteCount.flatMap(ByteGroupWidth.init(byteCount:))
     }
 
     var body: some View {
-        let range = ByteGroupWidth.customRange
-        let byteCount = parsedByteCount.flatMap { range.contains($0) ? $0 : nil }
-
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Bytes per Group")
-                .font(.headline)
-
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    TextField("Bytes per Group", text: $input)
-                        .labelsHidden()
-                        .accessibilityLabel("Bytes per Group")
-                        .monospacedDigit()
-                        .multilineTextAlignment(.trailing)
-                        .frame(width: 72)
-                        .focused($isByteCountFocused)
-                    Stepper("Bytes per Group", value: stepperValue, in: range)
-                        .labelsHidden()
+        VStack {
+            Form {
+                LabeledContent("Bytes:") {
+                    HStack {
+                        TextField("Bytes:", text: $text, prompt: Text(Self.defaultByteCount, format: .number))
+                            .monospacedDigit()
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 72)
+                        Stepper("Bytes:",
+                                value: Binding(get: { byteCount ?? Self.defaultByteCount },
+                                               set: { text = String($0) }),
+                                in: ByteGroupWidth.customRange)
+                    }
+                    .labelsHidden()
                 }
-
-                Text("Enter a value from \(range.lowerBound) to \(range.upperBound).")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             }
-
+            
             HStack {
                 Spacer()
-
-                Button("Cancel", role: .cancel) {
+                
+                Button(role: .cancel) {
                     dismiss()
                 }
-                .keyboardShortcut(.cancelAction)
-
-                Button("Apply") {
-                    if let byteCount {
-                        onApply(byteCount)
+                
+                Button("OK", role: .confirm) {
+                    if let newGroupWidth {
+                        groupWidth = newGroupWidth
                         dismiss()
                     }
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(byteCount == nil)
+                .disabled(newGroupWidth == nil)
             }
+            .padding(.top)
         }
-        .padding(20)
-        .frame(width: 300)
-        .defaultFocus($isByteCountFocused, true)
+    }
+}
+
+private extension ByteGroupWidth {
+    var valueLabel: String {
+        if let byteCount {
+            byteCount.formatted(.byteCount(style: .binary))
+        } else {
+            String(localized: "Fit")
+        }
     }
 }
 

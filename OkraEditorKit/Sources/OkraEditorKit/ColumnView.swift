@@ -493,7 +493,8 @@ public final class ColumnView: NSView {
         }
 
         NSColor.controlAccentColor.withAlphaComponent(isActiveColumn && pendingNibble == nil ? 0.3 : 0).setFill()
-        let path = NSBezierPath(rect: frame.insetBy(dx: 0.5, dy: 0.5))
+        let radius = frame.height / 10
+        let path = NSBezierPath(roundedRect: frame.insetBy(dx: 0.5, dy: 0.5), xRadius: radius, yRadius: radius)
         path.fill()
         path.lineWidth = 1
         path.stroke()

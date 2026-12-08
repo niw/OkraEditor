@@ -21,6 +21,9 @@ private final class SearchProvider: SearchContentProvider {
     var contentsChange = ContentsChange()
     var selection = ByteSelection(caretAt: 0)
 
+    @ObservationIgnored
+    var contentsAfterNextSnapshot: Data?
+
     init(_ data: Data) {
         contents = Mutex(PieceTable(data))
     }
@@ -35,7 +38,15 @@ private final class SearchProvider: SearchContentProvider {
 
     nonisolated func snapshot() -> PieceTable {
         snapshots.withLock { $0 += 1 }
-        return contents.withLock { $0 }
+        let snapshot = contents.withLock { $0 }
+        // `SearchState` takes its snapshots on the main actor.
+        MainActor.assumeIsolated {
+            if let data = contentsAfterNextSnapshot {
+                contentsAfterNextSnapshot = nil
+                replaceContents(data)
+            }
+        }
+        return snapshot
     }
 
     var snapshotCount: Int {
@@ -64,23 +75,13 @@ func `cancelling before the search starts skips the snapshot`() async {
 
 @Test
 @MainActor
-func `an edited document never receives a match from an older snapshot`() async throws {
-    var bytes = Data(repeating: 0x41, count: 1 << 20)
-    bytes.append(0x42)
-    let provider = SearchProvider(bytes)
+func `an edited document never receives a match from an older snapshot`() async {
+    let provider = SearchProvider(Data([0x41, 0x42]))
     let search = SearchState()
     search.text = "42"
+    provider.contentsAfterNextSnapshot = Data([0x43])
 
-    let task = search.find(in: provider, forward: true)
-    let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(2)
-    while !search.isSearching, clock.now < deadline {
-        await Task.yield()
-    }
-    try #require(search.isSearching)
-    provider.replaceContents(Data([0x43]))
-
-    #expect(await task.value == nil)
+    #expect(await search.find(in: provider, forward: true).value == nil)
     #expect(provider.selection == ByteSelection(caretAt: 0))
     #expect(search.matches.isEmpty)
     #expect(!search.isSearching)

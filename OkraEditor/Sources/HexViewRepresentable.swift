@@ -55,6 +55,7 @@ struct HexViewRepresentable: NSViewRepresentable {
         hexView.isInsertMode = state.isInsertMode
 
         hexView.addedBackgroundColor = settings.highlightsChangedBytes ? settings.changedByteBackgroundColor : .clear
+        hexView.showsOffsetColumnSeparator = settings.showsOffsetColumnSeparator
     }
 
     private static var font: NSFont {

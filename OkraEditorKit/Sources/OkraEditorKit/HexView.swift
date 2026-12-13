@@ -10,7 +10,7 @@ import Foundation
 import Observation
 import OkraEditorCore
 
-// Holds the three columns side by side and scrolls them together. It draws nothing itself.
+// Holds the three columns side by side and scrolls them together.
 // NOTE: The input method protocol is not isolated to the main actor, while this view is, so the
 // conformance is taken as one written before concurrency was checked. Every call arrives on the
 // main thread, which is where an input method talks to a view.
@@ -37,6 +37,9 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     private var markedText: String?
 
     private let font: NSFont
+
+    @Invalidating(.display)
+    public var showsOffsetColumnSeparator = false
 
     public var addedBackgroundColor: NSColor = .systemCyan.withAlphaComponent(0.2) {
         didSet {
@@ -190,6 +193,26 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         true
     }
 
+    override public func draw(_ dirtyRect: NSRect) {
+        guard showsOffsetColumnSeparator else {
+            return
+        }
+
+        let rect = offsetColumnSeparatorRect.intersection(dirtyRect)
+        if !rect.isEmpty {
+            NSColor.separatorColor.setFill()
+            rect.fill()
+        }
+    }
+
+    private var offsetColumnSeparatorRect: CGRect {
+        let frame = offsetColumnView.frame
+        let x = frame.maxX + Self.columnSpacing / 2
+        let pixel = 1 / (window?.backingScaleFactor ?? 1)
+        let bottom = (superview as? NSClipView)?.documentRect.maxY ?? bounds.maxY
+        return CGRect(x: floor(x / pixel) * pixel, y: frame.minY, width: pixel, height: bottom - frame.minY)
+    }
+
     // MARK: Accessibility
 
     override public func accessibilityRole() -> NSAccessibility.Role? {
@@ -235,6 +258,8 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     /// Positions the columns and sizes the view to include the container inset.
     public func updateFrameSize() {
+        let oldSeparatorRect = offsetColumnSeparatorRect
+
         for columnView in columnViews {
             columnView.updateFrameSize()
         }
@@ -251,6 +276,10 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
                 height: (columnViews.map(\.frame.maxY).max() ?? containerInset.top) + containerInset.bottom
             )
         )
+        if showsOffsetColumnSeparator, offsetColumnSeparatorRect != oldSeparatorRect {
+            setNeedsDisplay(oldSeparatorRect)
+            setNeedsDisplay(offsetColumnSeparatorRect)
+        }
     }
 
     // Keep row offsets aligned to eight bytes when grouping permits it.

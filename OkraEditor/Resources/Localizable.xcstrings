@@ -55,6 +55,16 @@
         }
       }
     },
+    "Address column:" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレス列:"
+          }
+        }
+      }
+    },
     "ASCII" : {
       "localizations" : {
         "ja" : {
@@ -511,6 +521,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "選択範囲"
+          }
+        }
+      }
+    },
+    "Show separator" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区切り線を表示"
           }
         }
       }

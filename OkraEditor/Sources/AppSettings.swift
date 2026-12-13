@@ -17,6 +17,7 @@ final class AppSettings {
     private enum UserDefaultsKey: String {
         case highlightsChangedBytes
         case changedByteBackgroundColor
+        case showsOffsetColumnSeparator
         case groupWidth = "byteGroupWidth"
     }
 
@@ -39,6 +40,12 @@ final class AppSettings {
         }
     }
 
+    var showsOffsetColumnSeparator: Bool {
+        didSet {
+            userDefaults?.set(showsOffsetColumnSeparator, forKey: UserDefaultsKey.showsOffsetColumnSeparator.rawValue)
+        }
+    }
+
     var groupWidth: ByteGroupWidth {
         didSet {
             userDefaults?.set(groupWidth.defaultsValue, forKey: UserDefaultsKey.groupWidth.rawValue)
@@ -50,6 +57,7 @@ final class AppSettings {
         self.userDefaults = userDefaults
 
         highlightsChangedBytes = userDefaults?.object(forKey: UserDefaultsKey.highlightsChangedBytes.rawValue) as? Bool ?? true
+        showsOffsetColumnSeparator = userDefaults?.bool(forKey: UserDefaultsKey.showsOffsetColumnSeparator.rawValue) ?? false
         let savedGroupWidth = userDefaults?.object(forKey: UserDefaultsKey.groupWidth.rawValue) as? String
         groupWidth = savedGroupWidth.flatMap(ByteGroupWidth.init(defaultsValue:)) ?? .four
 
@@ -163,6 +171,11 @@ struct GeneralAppSettingsView: View {
                     )
                     .disabled(!settings.highlightsChangedBytes)
                 }
+            }
+
+            GridRow {
+                Text("Address column:")
+                Toggle("Show separator", isOn: $settings.showsOffsetColumnSeparator)
             }
         }
         .scenePadding()

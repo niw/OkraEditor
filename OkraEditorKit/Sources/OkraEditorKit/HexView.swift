@@ -39,7 +39,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     private let font: NSFont
 
     @Invalidating(.display)
-    public var showsOffsetColumnSeparator = false
+    public var shadesOffsetColumn = false
 
     public var addedBackgroundColor: NSColor = .systemCyan.withAlphaComponent(0.2) {
         didSet {
@@ -194,23 +194,39 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     override public func draw(_ dirtyRect: NSRect) {
-        guard showsOffsetColumnSeparator else {
+        guard shadesOffsetColumn else {
             return
         }
 
-        let rect = offsetColumnSeparatorRect.intersection(dirtyRect)
-        if !rect.isEmpty {
+        let backgroundRect = offsetColumnBackgroundRect.intersection(dirtyRect)
+        if !backgroundRect.isEmpty {
+            NSColor.quaternarySystemFill.setFill()
+            backgroundRect.fill()
+        }
+
+        let separatorRect = offsetColumnSeparatorRect.intersection(dirtyRect)
+        if !separatorRect.isEmpty {
             NSColor.separatorColor.setFill()
-            rect.fill()
+            separatorRect.fill()
         }
     }
 
+    private var offsetColumnBackgroundRect: CGRect {
+        let separatorRect = offsetColumnSeparatorRect
+        let minX = bounds.minX - ((superview as? NSClipView)?.bounds.width ?? 0)
+        return CGRect(x: minX, y: separatorRect.minY, width: separatorRect.minX - minX, height: separatorRect.height)
+    }
+
     private var offsetColumnSeparatorRect: CGRect {
-        let frame = offsetColumnView.frame
-        let x = frame.maxX + Self.columnSpacing / 2
-        let pixel = 1 / (window?.backingScaleFactor ?? 1)
-        let bottom = (superview as? NSClipView)?.documentRect.maxY ?? bounds.maxY
-        return CGRect(x: floor(x / pixel) * pixel, y: frame.minY, width: pixel, height: bottom - frame.minY)
+        let x = offsetColumnView.frame.maxX + Self.columnSpacing / 2
+        let pixelWidth = convertFromBacking(CGSize(width: 1, height: 1)).width
+        let overscroll = (superview as? NSClipView)?.bounds.height ?? 0
+        let minY = bounds.minY - overscroll
+        let maxY = max(bounds.maxY, overscroll) + overscroll
+        return backingAlignedRect(
+            CGRect(x: x - pixelWidth / 2, y: minY, width: pixelWidth, height: maxY - minY),
+            options: .alignAllEdgesNearest
+        )
     }
 
     // MARK: Accessibility
@@ -258,7 +274,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     /// Positions the columns and sizes the view to include the container inset.
     public func updateFrameSize() {
-        let oldSeparatorRect = offsetColumnSeparatorRect
+        let oldDrawnRect = offsetColumnBackgroundRect.union(offsetColumnSeparatorRect)
 
         for columnView in columnViews {
             columnView.updateFrameSize()
@@ -276,9 +292,10 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
                 height: (columnViews.map(\.frame.maxY).max() ?? containerInset.top) + containerInset.bottom
             )
         )
-        if showsOffsetColumnSeparator, offsetColumnSeparatorRect != oldSeparatorRect {
-            setNeedsDisplay(oldSeparatorRect)
-            setNeedsDisplay(offsetColumnSeparatorRect)
+        let drawnRect = offsetColumnBackgroundRect.union(offsetColumnSeparatorRect)
+        if shadesOffsetColumn, drawnRect != oldDrawnRect {
+            setNeedsDisplay(oldDrawnRect)
+            setNeedsDisplay(drawnRect)
         }
     }
 

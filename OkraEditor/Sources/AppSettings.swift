@@ -17,7 +17,7 @@ final class AppSettings {
     private enum UserDefaultsKey: String {
         case highlightsChangedBytes
         case changedByteBackgroundColor
-        case showsOffsetColumnSeparator
+        case shadesOffsetColumn
         case groupWidth = "byteGroupWidth"
     }
 
@@ -40,9 +40,9 @@ final class AppSettings {
         }
     }
 
-    var showsOffsetColumnSeparator: Bool {
+    var shadesOffsetColumn: Bool {
         didSet {
-            userDefaults?.set(showsOffsetColumnSeparator, forKey: UserDefaultsKey.showsOffsetColumnSeparator.rawValue)
+            userDefaults?.set(shadesOffsetColumn, forKey: UserDefaultsKey.shadesOffsetColumn.rawValue)
         }
     }
 
@@ -57,7 +57,7 @@ final class AppSettings {
         self.userDefaults = userDefaults
 
         highlightsChangedBytes = userDefaults?.object(forKey: UserDefaultsKey.highlightsChangedBytes.rawValue) as? Bool ?? true
-        showsOffsetColumnSeparator = userDefaults?.bool(forKey: UserDefaultsKey.showsOffsetColumnSeparator.rawValue) ?? false
+        shadesOffsetColumn = userDefaults?.bool(forKey: UserDefaultsKey.shadesOffsetColumn.rawValue) ?? false
         let savedGroupWidth = userDefaults?.object(forKey: UserDefaultsKey.groupWidth.rawValue) as? String
         groupWidth = savedGroupWidth.flatMap(ByteGroupWidth.init(defaultsValue:)) ?? .four
 
@@ -174,8 +174,8 @@ struct GeneralAppSettingsView: View {
             }
 
             GridRow {
-                Text("Address column:")
-                Toggle("Show separator", isOn: $settings.showsOffsetColumnSeparator)
+                Text("Display:")
+                Toggle("Shade address column", isOn: $settings.shadesOffsetColumn)
             }
         }
         .scenePadding()

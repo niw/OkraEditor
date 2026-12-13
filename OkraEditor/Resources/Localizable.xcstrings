@@ -55,6 +55,16 @@
         }
       }
     },
+    "Address column" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスカラム"
+          }
+        }
+      }
+    },
     "ASCII" : {
       "localizations" : {
         "ja" : {
@@ -111,6 +121,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "ブックマーク"
+          }
+        }
+      }
+    },
+    "Byte groups" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バイトグループ"
           }
         }
       }
@@ -175,6 +195,16 @@
         }
       }
     },
+    "Character column" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字カラム"
+          }
+        }
+      }
+    },
     "Characters" : {
       "localizations" : {
         "ja" : {
@@ -221,16 +251,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "ブックマークを削除"
-          }
-        }
-      }
-    },
-    "Display:" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "表示:"
           }
         }
       }
@@ -525,12 +545,12 @@
         }
       }
     },
-    "Shade address column" : {
+    "Show separators:" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アドレスカラムの背景を表示"
+            "value" : "区切り線を表示:"
           }
         }
       }

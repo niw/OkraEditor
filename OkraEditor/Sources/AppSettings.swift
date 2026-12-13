@@ -18,6 +18,8 @@ final class AppSettings {
         case highlightsChangedBytes
         case changedByteBackgroundColor
         case shadesOffsetColumn
+        case showsGroupSeparators
+        case showsCharacterColumnSeparator
         case groupWidth = "byteGroupWidth"
     }
 
@@ -46,6 +48,18 @@ final class AppSettings {
         }
     }
 
+    var showsGroupSeparators: Bool {
+        didSet {
+            userDefaults?.set(showsGroupSeparators, forKey: UserDefaultsKey.showsGroupSeparators.rawValue)
+        }
+    }
+
+    var showsCharacterColumnSeparator: Bool {
+        didSet {
+            userDefaults?.set(showsCharacterColumnSeparator, forKey: UserDefaultsKey.showsCharacterColumnSeparator.rawValue)
+        }
+    }
+
     var groupWidth: ByteGroupWidth {
         didSet {
             userDefaults?.set(groupWidth.defaultsValue, forKey: UserDefaultsKey.groupWidth.rawValue)
@@ -58,6 +72,8 @@ final class AppSettings {
 
         highlightsChangedBytes = userDefaults?.object(forKey: UserDefaultsKey.highlightsChangedBytes.rawValue) as? Bool ?? true
         shadesOffsetColumn = userDefaults?.bool(forKey: UserDefaultsKey.shadesOffsetColumn.rawValue) ?? false
+        showsGroupSeparators = userDefaults?.bool(forKey: UserDefaultsKey.showsGroupSeparators.rawValue) ?? false
+        showsCharacterColumnSeparator = userDefaults?.bool(forKey: UserDefaultsKey.showsCharacterColumnSeparator.rawValue) ?? false
         let savedGroupWidth = userDefaults?.object(forKey: UserDefaultsKey.groupWidth.rawValue) as? String
         groupWidth = savedGroupWidth.flatMap(ByteGroupWidth.init(defaultsValue:)) ?? .four
 
@@ -174,8 +190,13 @@ struct GeneralAppSettingsView: View {
             }
 
             GridRow {
-                Text("Display:")
-                Toggle("Shade address column", isOn: $settings.shadesOffsetColumn)
+                Text("Show separators:")
+
+                VStack(alignment: .leading) {
+                    Toggle("Address column", isOn: $settings.shadesOffsetColumn)
+                    Toggle("Byte groups", isOn: $settings.showsGroupSeparators)
+                    Toggle("Character column", isOn: $settings.showsCharacterColumnSeparator)
+                }
             }
         }
         .scenePadding()

@@ -39,7 +39,23 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     private let font: NSFont
 
     @Invalidating(.display)
-    public var shadesOffsetColumn = false
+    public var shadesOffsetColumn = false {
+        didSet {
+            separatorView.positions = separatorPositions
+        }
+    }
+
+    public var showsGroupSeparators = false {
+        didSet {
+            separatorView.positions = separatorPositions
+        }
+    }
+
+    public var showsCharacterColumnSeparator = false {
+        didSet {
+            separatorView.positions = separatorPositions
+        }
+    }
 
     public var addedBackgroundColor: NSColor = .systemCyan.withAlphaComponent(0.2) {
         didSet {
@@ -97,6 +113,8 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     public let characterColumnView: ColumnView
 
+    private let separatorView = SeparatorView()
+
     public init(
         provider: any HexContentProvider,
         bytesPerRow: Int = 16,
@@ -142,6 +160,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         addSubview(offsetColumnView)
         addSubview(hexadecimalColumnView)
         addSubview(characterColumnView)
+        addSubview(separatorView)
         updateFrameSize()
 
         observeProvider()
@@ -198,35 +217,40 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
             return
         }
 
-        let backgroundRect = offsetColumnBackgroundRect.intersection(dirtyRect)
-        if !backgroundRect.isEmpty {
-            NSColor.quaternarySystemFill.setFill()
-            backgroundRect.fill()
-        }
-
-        let separatorRect = offsetColumnSeparatorRect.intersection(dirtyRect)
-        if !separatorRect.isEmpty {
-            NSColor.separatorColor.setFill()
-            separatorRect.fill()
-        }
+        let separatorRect = separatorRect(atX: offsetColumnSeparatorPosition, in: dirtyRect)
+        NSColor.quaternarySystemFill.setFill()
+        dirtyRect.divided(atDistance: separatorRect.minX - dirtyRect.minX, from: .minXEdge).slice.fill()
     }
 
-    private var offsetColumnBackgroundRect: CGRect {
-        let separatorRect = offsetColumnSeparatorRect
-        let minX = bounds.minX - ((superview as? NSClipView)?.bounds.width ?? 0)
-        return CGRect(x: minX, y: separatorRect.minY, width: separatorRect.minX - minX, height: separatorRect.height)
+    private var separatorPositions: [CGFloat] {
+        var positions: [CGFloat] = []
+        if shadesOffsetColumn {
+            positions.append(offsetColumnSeparatorPosition)
+        }
+        if showsGroupSeparators {
+            positions += groupSeparatorPositions
+        }
+        if showsCharacterColumnSeparator {
+            positions.append(characterColumnView.frame.minX - Self.columnSpacing / 2)
+        }
+        return positions
     }
 
-    private var offsetColumnSeparatorRect: CGRect {
-        let x = offsetColumnView.frame.maxX + Self.columnSpacing / 2
-        let pixelWidth = convertFromBacking(CGSize(width: 1, height: 1)).width
-        let overscroll = (superview as? NSClipView)?.bounds.height ?? 0
-        let minY = bounds.minY - overscroll
-        let maxY = max(bounds.maxY, overscroll) + overscroll
-        return backingAlignedRect(
-            CGRect(x: x - pixelWidth / 2, y: minY, width: pixelWidth, height: maxY - minY),
-            options: .alignAllEdgesNearest
-        )
+    private var offsetColumnSeparatorPosition: CGFloat {
+        offsetColumnView.frame.maxX + Self.columnSpacing / 2
+    }
+
+    private var groupSeparatorPositions: [CGFloat] {
+        let columnView = hexadecimalColumnView
+        let layout = columnView.layout
+        return stride(from: layout.bytesPerGroup, to: layout.bytesPerRow, by: layout.bytesPerGroup).compactMap { indexInRow in
+            guard let cellBefore = columnView.cellFrame(ofByteAt: indexInRow - 1),
+                  let cellAfter = columnView.cellFrame(ofByteAt: indexInRow)
+            else {
+                return nil
+            }
+            return columnView.frame.minX + (cellBefore.maxX + cellAfter.minX) / 2
+        }
     }
 
     // MARK: Accessibility
@@ -274,8 +298,6 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
 
     /// Positions the columns and sizes the view to include the container inset.
     public func updateFrameSize() {
-        let oldDrawnRect = offsetColumnBackgroundRect.union(offsetColumnSeparatorRect)
-
         for columnView in columnViews {
             columnView.updateFrameSize()
         }
@@ -292,11 +314,8 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
                 height: (columnViews.map(\.frame.maxY).max() ?? containerInset.top) + containerInset.bottom
             )
         )
-        let drawnRect = offsetColumnBackgroundRect.union(offsetColumnSeparatorRect)
-        if shadesOffsetColumn, drawnRect != oldDrawnRect {
-            setNeedsDisplay(oldDrawnRect)
-            setNeedsDisplay(drawnRect)
-        }
+        separatorView.frame = bounds
+        separatorView.positions = separatorPositions
     }
 
     // Keep row offsets aligned to eight bytes when grouping permits it.
@@ -1093,6 +1112,32 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     @objc
     private func clipViewFrameDidChange(_ notification: Notification) {
         updateColumnsForVisibleWidth()
+    }
+}
+
+private final class SeparatorView: NSView {
+    @Invalidating(.display)
+    var positions: [CGFloat] = []
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.separatorColor.setFill()
+        for x in positions {
+            separatorRect(atX: x, in: dirtyRect).fill()
+        }
+    }
+}
+
+private extension NSView {
+    func separatorRect(atX x: CGFloat, in dirtyRect: CGRect) -> CGRect {
+        let pixelWidth = convertFromBacking(CGSize(width: 1, height: 1)).width
+        return backingAlignedRect(
+            CGRect(x: x - pixelWidth / 2, y: dirtyRect.minY, width: pixelWidth, height: dirtyRect.height),
+            options: .alignAllEdgesNearest
+        )
     }
 }
 

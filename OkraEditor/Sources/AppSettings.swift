@@ -21,6 +21,8 @@ final class AppSettings {
         case showsGroupSeparators
         case showsCharacterColumnSeparator
         case groupWidth = "byteGroupWidth"
+        case wrapsLineAtFixedWidth
+        case lineWrapWidth
     }
 
     private let userDefaults: UserDefaults?
@@ -66,6 +68,18 @@ final class AppSettings {
         }
     }
 
+    var wrapsLineAtFixedWidth: Bool {
+        didSet {
+            userDefaults?.set(wrapsLineAtFixedWidth, forKey: UserDefaultsKey.wrapsLineAtFixedWidth.rawValue)
+        }
+    }
+
+    var lineWrapWidth: Int {
+        didSet {
+            userDefaults?.set(lineWrapWidth, forKey: UserDefaultsKey.lineWrapWidth.rawValue)
+        }
+    }
+
     // TODO: Dependency injection at storage level or interface level.
     init(userDefaults: UserDefaults? = nil) {
         self.userDefaults = userDefaults
@@ -76,6 +90,9 @@ final class AppSettings {
         showsCharacterColumnSeparator = userDefaults?.bool(forKey: UserDefaultsKey.showsCharacterColumnSeparator.rawValue) ?? false
         let savedGroupWidth = userDefaults?.object(forKey: UserDefaultsKey.groupWidth.rawValue) as? String
         groupWidth = savedGroupWidth.flatMap(ByteGroupWidth.init(defaultsValue:)) ?? .four
+        wrapsLineAtFixedWidth = userDefaults?.bool(forKey: UserDefaultsKey.wrapsLineAtFixedWidth.rawValue) ?? false
+        let savedLineWrapWidth = userDefaults?.integer(forKey: UserDefaultsKey.lineWrapWidth.rawValue) ?? 0
+        lineWrapWidth = LineWrapStyle.customRange.contains(savedLineWrapWidth) ? savedLineWrapWidth : LineWrapStyle.bytes[0]
 
         if let data = userDefaults?.data(forKey: UserDefaultsKey.changedByteBackgroundColor.rawValue),
            !data.isEmpty,
@@ -166,7 +183,7 @@ struct GeneralAppSettingsView: View {
         @Bindable
         var settings = settings
 
-        Grid(alignment: .leadingFirstTextBaseline) {
+        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 12) {
             GridRow {
                 Text("Changed bytes:")
                     .gridColumnAlignment(.trailing)
@@ -198,9 +215,16 @@ struct GeneralAppSettingsView: View {
                     Toggle("Character column", isOn: $settings.showsCharacterColumnSeparator)
                 }
             }
+
+            GridRow {
+                Text("Line wrapping:")
+
+                LineWrapStylePicker(wrapsLineAtFixedWidth: $settings.wrapsLineAtFixedWidth, width: $settings.lineWrapWidth)
+            }
         }
+        .padding(.bottom)
         .scenePadding()
-        .frame(width: 420)
+        .frame(width: 460)
     }
 }
 

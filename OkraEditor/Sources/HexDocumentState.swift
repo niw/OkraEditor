@@ -42,6 +42,10 @@ final class HexDocumentState {
 
     var addressRadix: AddressRadix = .hexadecimal
 
+    var wrapsLineAtFixedWidth: Bool?
+
+    var lineWrapWidth: Int?
+
     // Places in the document worth coming back to, kept in address order.
     //
     // NOTE: These belong to the open window rather than to the file, so they are gone once it is

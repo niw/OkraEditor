@@ -52,6 +52,9 @@ struct HexViewRepresentable: NSViewRepresentable {
         // differs.
         hexView.characterEncoding = state.characterEncoding
         hexView.groupWidth = settings.groupWidth
+        hexView.lineWrapStyle = (state.wrapsLineAtFixedWidth ?? settings.wrapsLineAtFixedWidth)
+            ? .fixed(bytes: state.lineWrapWidth ?? settings.lineWrapWidth)
+            : .fit
         hexView.isInsertMode = state.isInsertMode
 
         hexView.addedBackgroundColor = settings.highlightsChangedBytes ? settings.changedByteBackgroundColor : .clear

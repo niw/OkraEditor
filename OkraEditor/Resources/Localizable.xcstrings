@@ -145,6 +145,16 @@
         }
       }
     },
+    "bytes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "バイト"
+          }
+        }
+      }
+    },
     "Bytes per Group" : {
       "localizations" : {
         "ja" : {
@@ -271,6 +281,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動調整"
+          }
+        }
+      }
+    },
+    "Fit lines to the window" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "行をウインドウの幅に合わせる"
+          }
+        }
+      }
+    },
+    "Fit to window" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ウインドウ幅"
+          }
+        }
+      }
+    },
+    "Fit to Window" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ウインドウに合わせる"
+          }
+        }
+      }
+    },
+    "Fixed" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "固定幅"
+          }
+        }
+      }
+    },
+    "Fixed at" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "固定幅:"
           }
         }
       }
@@ -421,6 +481,26 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Int32"
+          }
+        }
+      }
+    },
+    "Line Wrapping" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "行の折り返し"
+          }
+        }
+      }
+    },
+    "Line wrapping:" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "行の折り返し:"
           }
         }
       }
@@ -671,6 +751,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "値"
+          }
+        }
+      }
+    },
+    "Wrap lines at a fixed width" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "行を固定幅で折り返す"
           }
         }
       }

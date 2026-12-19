@@ -88,13 +88,16 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     /// How the bytes on a row are grouped.
     public var groupWidth: ByteGroupWidth = .four {
         didSet {
-            guard groupWidth != oldValue else {
-                return
+            if groupWidth != oldValue {
+                updateColumnsForVisibleWidth()
             }
-            if let visibleWidth {
-                reshapeRows(toBytesPerRow: bytesPerRow(fitting: visibleWidth))
-            } else {
-                reshapeRows(toBytesPerRow: Self.wholeRow(ofBytes: bytesPerRow, groupWidth: groupWidth))
+        }
+    }
+
+    public var lineWrapStyle: LineWrapStyle = .fit {
+        didSet {
+            if lineWrapStyle != oldValue {
+                updateColumnsForVisibleWidth()
             }
         }
     }
@@ -407,10 +410,13 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     public func updateColumnsForVisibleWidth() {
-        guard let width = visibleWidth else {
-            return
+        let bytes = switch lineWrapStyle {
+        case .fixed(let bytes):
+            bytes
+        case .fit:
+            visibleWidth.map(bytesPerRow(fitting:)) ?? Self.wholeRow(ofBytes: bytesPerRow, groupWidth: groupWidth)
         }
-        reshapeRows(toBytesPerRow: bytesPerRow(fitting: width))
+        reshapeRows(toBytesPerRow: bytes)
     }
 
     // Builds again the columns the new shape changes, keeping the top row where it is and a
@@ -542,10 +548,11 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         guard let caretFrame else {
             return
         }
-        if visibleRect.intersects(caretFrame) {
-            scrollToVisible(caretFrame)
-        } else {
+        if caretFrame.maxY <= visibleRect.minY || visibleRect.maxY <= caretFrame.minY {
             scroll(toByteOffset: selection.head)
+        }
+        if visibleRect.width > 0 {
+            scrollToVisible(caretFrame)
         }
     }
 

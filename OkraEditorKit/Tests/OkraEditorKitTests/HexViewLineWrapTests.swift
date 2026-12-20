@@ -51,7 +51,7 @@ func `keeps the fixed row length at any width`(bytes: Int) {
     }
 }
 
-@Test(arguments: [.fit, .two, .sixteen, .custom(7), .custom(32)] as [ByteGroupWidth])
+@Test(arguments: [.fit, .fixed(bytes: 2), .fixed(bytes: 16), .fixed(bytes: 7), .fixed(bytes: 32)] as [ByteGroupWidth])
 @MainActor
 func `keeps the fixed row length for any grouping`(groupWidth: ByteGroupWidth) {
     let hexView = HexView(provider: Provider())

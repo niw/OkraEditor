@@ -17,6 +17,12 @@ struct HexViewRepresentable: NSViewRepresentable {
     @Environment(AppSettings.self)
     private var settings
 
+    private var groupWidth: ByteGroupWidth {
+        (state.groupsBytesAtFixedWidth ?? settings.groupsBytesAtFixedWidth)
+            ? .fixed(bytes: state.byteGroupWidth ?? settings.byteGroupWidth)
+            : .fit
+    }
+
     @MainActor
     final class Coordinator: NSObject {
         var selectionRevealRequest: UUID?
@@ -31,7 +37,7 @@ struct HexViewRepresentable: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = true
 
-        let hexView = HexView(provider: state, groupWidth: settings.groupWidth, font: Self.font)
+        let hexView = HexView(provider: state, groupWidth: groupWidth, font: Self.font)
         scrollView.documentView = hexView
 
         return scrollView
@@ -51,7 +57,7 @@ struct HexViewRepresentable: NSViewRepresentable {
         // Setting these reads every row again, so each only takes what it is given when it
         // differs.
         hexView.characterEncoding = state.characterEncoding
-        hexView.groupWidth = settings.groupWidth
+        hexView.groupWidth = groupWidth
         hexView.lineWrapStyle = (state.wrapsLineAtFixedWidth ?? settings.wrapsLineAtFixedWidth)
             ? .fixed(bytes: state.lineWrapWidth ?? settings.lineWrapWidth)
             : .fit

@@ -20,7 +20,8 @@ final class AppSettings {
         case shadesOffsetColumn
         case showsGroupSeparators
         case showsCharacterColumnSeparator
-        case groupWidth = "byteGroupWidth"
+        case groupsBytesAtFixedWidth
+        case byteGroupWidth
         case wrapsLineAtFixedWidth
         case lineWrapWidth
     }
@@ -62,9 +63,15 @@ final class AppSettings {
         }
     }
 
-    var groupWidth: ByteGroupWidth {
+    var groupsBytesAtFixedWidth: Bool {
         didSet {
-            userDefaults?.set(groupWidth.defaultsValue, forKey: UserDefaultsKey.groupWidth.rawValue)
+            userDefaults?.set(groupsBytesAtFixedWidth, forKey: UserDefaultsKey.groupsBytesAtFixedWidth.rawValue)
+        }
+    }
+
+    var byteGroupWidth: Int {
+        didSet {
+            userDefaults?.set(byteGroupWidth, forKey: UserDefaultsKey.byteGroupWidth.rawValue)
         }
     }
 
@@ -88,8 +95,9 @@ final class AppSettings {
         shadesOffsetColumn = userDefaults?.bool(forKey: UserDefaultsKey.shadesOffsetColumn.rawValue) ?? false
         showsGroupSeparators = userDefaults?.bool(forKey: UserDefaultsKey.showsGroupSeparators.rawValue) ?? false
         showsCharacterColumnSeparator = userDefaults?.bool(forKey: UserDefaultsKey.showsCharacterColumnSeparator.rawValue) ?? false
-        let savedGroupWidth = userDefaults?.object(forKey: UserDefaultsKey.groupWidth.rawValue) as? String
-        groupWidth = savedGroupWidth.flatMap(ByteGroupWidth.init(defaultsValue:)) ?? .four
+        groupsBytesAtFixedWidth = userDefaults?.object(forKey: UserDefaultsKey.groupsBytesAtFixedWidth.rawValue) as? Bool ?? true
+        let savedByteGroupWidth = userDefaults?.integer(forKey: UserDefaultsKey.byteGroupWidth.rawValue) ?? 0
+        byteGroupWidth = ByteGroupWidth.customRange.contains(savedByteGroupWidth) ? savedByteGroupWidth : 4
         wrapsLineAtFixedWidth = userDefaults?.bool(forKey: UserDefaultsKey.wrapsLineAtFixedWidth.rawValue) ?? false
         let savedLineWrapWidth = userDefaults?.integer(forKey: UserDefaultsKey.lineWrapWidth.rawValue) ?? 0
         lineWrapWidth = LineWrapStyle.customRange.contains(savedLineWrapWidth) ? savedLineWrapWidth : LineWrapStyle.bytes[0]
@@ -101,50 +109,6 @@ final class AppSettings {
             changedByteBackgroundColor = color
         } else {
             changedByteBackgroundColor = .systemCyan.withAlphaComponent(0.2)
-        }
-    }
-}
-
-private extension ByteGroupWidth {
-    static let customDefaultsPrefix = "custom:"
-
-    init?(defaultsValue: String) {
-        switch defaultsValue {
-        case "fit":
-            self = .fit
-        case "2":
-            self = .two
-        case "4":
-            self = .four
-        case "8":
-            self = .eight
-        case "16":
-            self = .sixteen
-        default:
-            guard defaultsValue.hasPrefix(Self.customDefaultsPrefix),
-                  let byteCount = Int(defaultsValue.dropFirst(Self.customDefaultsPrefix.count)),
-                  Self.customRange.contains(byteCount)
-            else {
-                return nil
-            }
-            self = .custom(byteCount)
-        }
-    }
-
-    var defaultsValue: String {
-        switch self {
-        case .fit:
-            "fit"
-        case .two:
-            "2"
-        case .four:
-            "4"
-        case .eight:
-            "8"
-        case .sixteen:
-            "16"
-        case .custom(let byteCount):
-            "\(Self.customDefaultsPrefix)\(byteCount)"
         }
     }
 }
@@ -217,14 +181,30 @@ struct GeneralAppSettingsView: View {
             }
 
             GridRow {
+                Text("Byte grouping:")
+
+                FixedWidthPicker(
+                    "Byte grouping:",
+                    isFixed: $settings.groupsBytesAtFixedWidth,
+                    width: $settings.byteGroupWidth,
+                    in: ByteGroupWidth.customRange
+                )
+            }
+
+            GridRow {
                 Text("Line wrapping:")
 
-                LineWrapStylePicker(wrapsLineAtFixedWidth: $settings.wrapsLineAtFixedWidth, width: $settings.lineWrapWidth)
+                FixedWidthPicker(
+                    "Line wrapping:",
+                    isFixed: $settings.wrapsLineAtFixedWidth,
+                    width: $settings.lineWrapWidth,
+                    in: LineWrapStyle.customRange
+                )
             }
         }
         .padding(.bottom)
         .scenePadding()
-        .frame(width: 460)
+        .frame(width: 420)
     }
 }
 

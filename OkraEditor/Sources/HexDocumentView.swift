@@ -29,6 +29,29 @@ struct HexDocumentView: View {
     @State
     private var isCustomLineWrapPresented = false
 
+    private var groupsBytesAtFixedWidth: Binding<Bool> {
+        Binding(
+            get: {
+                state.groupsBytesAtFixedWidth ?? settings.groupsBytesAtFixedWidth
+            },
+            set: {
+                state.groupsBytesAtFixedWidth = $0
+            }
+        )
+    }
+
+    private var byteGroupWidth: Binding<Int> {
+        Binding(
+            get: {
+                state.byteGroupWidth ?? settings.byteGroupWidth
+            },
+            set: {
+                state.byteGroupWidth = $0
+                state.groupsBytesAtFixedWidth = true
+            }
+        )
+    }
+
     private var wrapsLineAtFixedWidth: Binding<Bool> {
         Binding(
             get: {
@@ -55,8 +78,6 @@ struct HexDocumentView: View {
     var body: some View {
         @Bindable
         var state = state
-        @Bindable
-        var settings = settings
 
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView()
@@ -102,7 +123,7 @@ struct HexDocumentView: View {
                     }
 
                     ToolbarItem(id: "groupWidth", placement: .primaryAction) {
-                        ByteGroupWidthMenu(selection: $settings.groupWidth, isCustomPresented: $isCustomGroupWidthPresented)
+                        ByteGroupWidthMenu(groupsBytesAtFixedWidth: groupsBytesAtFixedWidth, width: byteGroupWidth, isCustomPresented: $isCustomGroupWidthPresented)
                     }
 
                     ToolbarItem(id: "lineWrapping", placement: .primaryAction) {
@@ -127,12 +148,12 @@ struct HexDocumentView: View {
                 }
         }
         .sheet(isPresented: $isCustomGroupWidthPresented) {
-            CustomByteGroupWidthView(groupWidth: $settings.groupWidth)
+            CustomWidthView(width: byteGroupWidth, default: 4, in: ByteGroupWidth.customRange)
                 .fixedSize()
                 .scenePadding()
         }
         .sheet(isPresented: $isCustomLineWrapPresented) {
-            CustomLineWrapView(width: lineWrapWidth)
+            CustomWidthView(width: lineWrapWidth, default: LineWrapStyle.bytes[0], in: LineWrapStyle.customRange)
                 .fixedSize()
                 .scenePadding()
         }
@@ -148,107 +169,43 @@ struct HexDocumentView: View {
 
 private struct ByteGroupWidthMenu: View {
     @Binding
-    var selection: ByteGroupWidth
+    var groupsBytesAtFixedWidth: Bool
+    @Binding
+    var width: Int
     @Binding
     var isCustomPresented: Bool
 
+    private var valueLabel: String {
+        groupsBytesAtFixedWidth ? width.formatted(.byteCount(style: .binary)) : String(localized: "Fit")
+    }
+
     var body: some View {
         Menu {
-            Picker("Bytes per Group", selection: $selection) {
-                Text(ByteGroupWidth.fit.valueLabel)
-                    .tag(ByteGroupWidth.fit)
+            Toggle("Fit",
+                   isOn: Binding(get: { !groupsBytesAtFixedWidth },
+                                 set: { _ in groupsBytesAtFixedWidth = false }))
 
-                Divider()
-
-                ForEach(ByteGroupWidth.presets, id: \.self) { groupWidth in
-                    Text(groupWidth.valueLabel)
+            Section("Fixed") {
+                ForEach(Set(ByteGroupWidth.bytes).union([width]).sorted(), id: \.self) { width in
+                    Toggle(width.formatted(.byteCount(style: .binary)),
+                           isOn: Binding(get: { groupsBytesAtFixedWidth && self.width == width },
+                                         set: { _ in self.width = width }))
+                }
+                Button("Custom…") {
+                    isCustomPresented = true
                 }
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
-
-            Button("Custom…") {
-                isCustomPresented = true
-            }
         } label: {
-            Text(selection.valueLabel)
+            Label {
+                Text("Bytes per Group")
+            } icon: {
+                Text(valueLabel)
+            }
         }
         .monospacedDigit()
         .help("Change the number of bytes between the groups of a row")
         .accessibilityLabel("Bytes per Group")
-        .accessibilityValue(selection.valueLabel)
-    }
-}
-
-private struct CustomByteGroupWidthView: View {
-    @Binding
-    var groupWidth: ByteGroupWidth
-
-    @Environment(\.dismiss)
-    private var dismiss
-
-    @State
-    private var text: String
-
-    private static let defaultByteCount = 4
-
-    init(groupWidth: Binding<ByteGroupWidth>) {
-        _groupWidth = groupWidth
-        text = groupWidth.wrappedValue.byteCount.map(String.init) ?? ""
-    }
-
-    private var byteCount: Int? {
-        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !input.isEmpty else {
-            return Self.defaultByteCount
-        }
-        // The number parser can accept a prefix of the input.
-        guard input.unicodeScalars.allSatisfy({ $0.properties.numericType == .decimal }) else {
-            return nil
-        }
-        return try? Int(input, format: .number, lenient: false)
-    }
-
-    private var newGroupWidth: ByteGroupWidth? {
-        byteCount.flatMap(ByteGroupWidth.init(byteCount:))
-    }
-
-    var body: some View {
-        VStack {
-            Form {
-                LabeledContent("Bytes:") {
-                    HStack {
-                        TextField("Bytes:", text: $text, prompt: Text(Self.defaultByteCount, format: .number))
-                            .monospacedDigit()
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 72)
-                        Stepper("Bytes:",
-                                value: Binding(get: { byteCount ?? Self.defaultByteCount },
-                                               set: { text = String($0) }),
-                                in: ByteGroupWidth.customRange)
-                    }
-                    .labelsHidden()
-                }
-            }
-
-            HStack {
-                Spacer()
-
-                Button(role: .cancel) {
-                    dismiss()
-                }
-
-                Button("OK", role: .confirm) {
-                    if let newGroupWidth {
-                        groupWidth = newGroupWidth
-                        dismiss()
-                    }
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(newGroupWidth == nil)
-            }
-            .padding(.top)
-        }
+        .accessibilityValue(valueLabel)
     }
 }
 
@@ -294,9 +251,11 @@ private struct LineWrapStyleMenu: View {
     }
 }
 
-private struct CustomLineWrapView: View {
+private struct CustomWidthView: View {
     @Binding
     var width: Int
+    var defaultWidth: Int
+    var range: ClosedRange<Int>
 
     @Environment(\.dismiss)
     private var dismiss
@@ -304,17 +263,17 @@ private struct CustomLineWrapView: View {
     @State
     private var text: String
 
-    private static let defaultBytes = LineWrapStyle.bytes[0]
-
-    init(width: Binding<Int>) {
+    init(width: Binding<Int>, default defaultWidth: Int, in range: ClosedRange<Int>) {
         _width = width
+        self.defaultWidth = defaultWidth
+        self.range = range
         text = String(width.wrappedValue)
     }
 
     private var bytes: Int? {
         let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else {
-            return Self.defaultBytes
+            return defaultWidth
         }
         // The number parser can accept a prefix of the input.
         guard input.unicodeScalars.allSatisfy({ $0.properties.numericType == .decimal }) else {
@@ -324,7 +283,7 @@ private struct CustomLineWrapView: View {
     }
 
     private var newWidth: Int? {
-        bytes.flatMap { LineWrapStyle.customRange.contains($0) ? $0 : nil }
+        bytes.flatMap { range.contains($0) ? $0 : nil }
     }
 
     var body: some View {
@@ -332,14 +291,14 @@ private struct CustomLineWrapView: View {
             Form {
                 LabeledContent("Bytes:") {
                     HStack {
-                        TextField("Bytes:", text: $text, prompt: Text(Self.defaultBytes, format: .number))
+                        TextField("Bytes:", text: $text, prompt: Text(defaultWidth, format: .number))
                             .monospacedDigit()
                             .multilineTextAlignment(.trailing)
                             .frame(width: 72)
                         Stepper("Bytes:",
-                                value: Binding(get: { bytes ?? Self.defaultBytes },
+                                value: Binding(get: { bytes ?? defaultWidth },
                                                set: { text = String($0) }),
-                                in: LineWrapStyle.customRange)
+                                in: range)
                     }
                     .labelsHidden()
                 }
@@ -362,16 +321,6 @@ private struct CustomLineWrapView: View {
                 .disabled(newWidth == nil)
             }
             .padding(.top)
-        }
-    }
-}
-
-private extension ByteGroupWidth {
-    var valueLabel: String {
-        if let byteCount {
-            byteCount.formatted(.byteCount(style: .binary))
-        } else {
-            String(localized: "Fit")
         }
     }
 }

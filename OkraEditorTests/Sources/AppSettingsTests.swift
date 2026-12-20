@@ -9,35 +9,29 @@ import Testing
 @testable
 import OkraEditor
 
-@Test(arguments: [
-    (ByteGroupWidth.fit, "fit"),
-    (.two, "2"),
-    (.four, "4"),
-    (.eight, "8"),
-    (.sixteen, "16"),
-    (.custom(1), "custom:1"),
-    (.custom(2), "custom:2"),
-    (.custom(7), "custom:7"),
-    (.custom(8), "custom:8"),
-    (.custom(32), "custom:32"),
-])
+@Test(arguments: [1, 4, 7, 32], [true, false])
 @MainActor
-func `restores the selected byte grouping from user defaults`(groupWidth: ByteGroupWidth, savedValue: String) throws {
+func `restores the byte grouping from user defaults`(width: Int, groupsBytesAtFixedWidth: Bool) throws {
     let suite = "at.niw.OkraEditorTests.\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer {
         defaults.removePersistentDomain(forName: suite)
     }
 
-    AppSettings(userDefaults: defaults).groupWidth = groupWidth
+    let settings = AppSettings(userDefaults: defaults)
+    settings.byteGroupWidth = width
+    settings.groupsBytesAtFixedWidth = groupsBytesAtFixedWidth
 
-    #expect(defaults.string(forKey: "byteGroupWidth") == savedValue)
-    #expect(AppSettings(userDefaults: defaults).groupWidth == groupWidth)
+    #expect(defaults.integer(forKey: "byteGroupWidth") == width)
+    #expect(defaults.bool(forKey: "groupsBytesAtFixedWidth") == groupsBytesAtFixedWidth)
+    let restored = AppSettings(userDefaults: defaults)
+    #expect(restored.byteGroupWidth == width)
+    #expect(restored.groupsBytesAtFixedWidth == groupsBytesAtFixedWidth)
 }
 
-@Test(arguments: [nil, "unknown", "7", "custom:", "custom:0", "custom:33"] as [String?])
+@Test(arguments: [nil, 0, -4, 33] as [Int?])
 @MainActor
-func `uses the four byte preset when the stored byte grouping is missing or invalid`(savedValue: String?) throws {
+func `groups four bytes when the stored byte group width is missing or invalid`(savedValue: Int?) throws {
     let suite = "at.niw.OkraEditorTests.\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer {
@@ -45,7 +39,9 @@ func `uses the four byte preset when the stored byte grouping is missing or inva
     }
     defaults.set(savedValue, forKey: "byteGroupWidth")
 
-    #expect(AppSettings(userDefaults: defaults).groupWidth == .four)
+    let settings = AppSettings(userDefaults: defaults)
+    #expect(settings.byteGroupWidth == 4)
+    #expect(settings.groupsBytesAtFixedWidth)
 }
 
 @Test(arguments: [1, 16, 25, 256], [true, false])

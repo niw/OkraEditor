@@ -51,12 +51,11 @@ private func makeScrollView(
 
 @Test
 @MainActor
-func `keeps rows whole and their offsets round at any width`() throws {
+func `keeps rows whole and their offsets round at any width`() {
     let hexView = HexView(provider: Provider())
 
-    for groupWidth in ByteGroupWidth.presets {
-        hexView.groupWidth = groupWidth
-        let bytesPerGroup = try #require(groupWidth.byteCount)
+    for bytesPerGroup in ByteGroupWidth.bytes {
+        hexView.groupWidth = .fixed(bytes: bytesPerGroup)
         for width in stride(from: CGFloat(100), through: 2000, by: 7) {
             let bytesPerRow = hexView.bytesPerRow(fitting: width)
             #expect(bytesPerRow % bytesPerGroup == 0)
@@ -68,7 +67,7 @@ func `keeps rows whole and their offsets round at any width`() throws {
 @Test(arguments: [1, 2, 3, 7, 31, 32])
 @MainActor
 func `keeps custom groups whole when the width changes`(byteCount: Int) {
-    let hexView = HexView(provider: Provider(), groupWidth: .custom(byteCount))
+    let hexView = HexView(provider: Provider(), groupWidth: .fixed(bytes: byteCount))
     let scrollView = makeScrollView(documentView: hexView)
 
     #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == byteCount)
@@ -104,7 +103,7 @@ func `fits the viewport a byte at a time with one group per row`() {
     #expect(hexView.bytesPerRow == bytesPerRow + 1)
     #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == hexView.bytesPerRow)
 
-    hexView.groupWidth = .custom(7)
+    hexView.groupWidth = .fixed(bytes: 7)
     #expect(hexView.hexadecimalColumnView.layout.bytesPerGroup == 7)
     #expect(hexView.bytesPerRow.isMultiple(of: 7))
 }
@@ -113,7 +112,7 @@ func `fits the viewport a byte at a time with one group per row`() {
 @MainActor
 func `makes rows whole without a clip view`() {
     let hexView = HexView(provider: Provider(), bytesPerRow: 24)
-    hexView.groupWidth = .sixteen
+    hexView.groupWidth = .fixed(bytes: 16)
 
     #expect(hexView.bytesPerRow == 16)
 }
@@ -121,9 +120,9 @@ func `makes rows whole without a clip view`() {
 @Test
 @MainActor
 func `makes the rows it is created with whole`() {
-    let tooFew = HexView(provider: Provider(), bytesPerRow: 4, groupWidth: .eight)
-    let between = HexView(provider: Provider(), bytesPerRow: 10, groupWidth: .four)
-    let sixteens = HexView(provider: Provider(), bytesPerRow: 24, groupWidth: .sixteen)
+    let tooFew = HexView(provider: Provider(), bytesPerRow: 4, groupWidth: .fixed(bytes: 8))
+    let between = HexView(provider: Provider(), bytesPerRow: 10, groupWidth: .fixed(bytes: 4))
+    let sixteens = HexView(provider: Provider(), bytesPerRow: 24, groupWidth: .fixed(bytes: 16))
 
     #expect(tooFew.bytesPerRow == 8)
     #expect(between.bytesPerRow == 8)
@@ -140,7 +139,7 @@ func `keeps the top row at the top`() {
     hexView.scroll(toByteOffset: bytesPerRow * 100)
     #expect(hexView.topByteOffset == bytesPerRow * 100)
 
-    hexView.groupWidth = .two
+    hexView.groupWidth = .fixed(bytes: 2)
 
     let topRow = bytesPerRow * 100 / hexView.bytesPerRow
     #expect(hexView.topByteOffset == topRow * hexView.bytesPerRow)
@@ -154,7 +153,7 @@ func `leaves the first rows clear of the toolbar`() {
     let scrollView = makeScrollView(documentView: hexView, topInset: 66)
     let clipView = scrollView.contentView
 
-    hexView.groupWidth = .four
+    hexView.groupWidth = .fixed(bytes: 4)
     #expect(clipView.bounds.minY == -66)
     #expect(hexView.topByteOffset == 0)
 }
@@ -166,7 +165,7 @@ func `leaves a short document clear of the toolbar`() {
     let scrollView = makeScrollView(documentView: hexView, topInset: 66)
     let clipView = scrollView.contentView
 
-    hexView.groupWidth = .two
+    hexView.groupWidth = .fixed(bytes: 2)
     #expect(clipView.bounds.minY == -66)
 }
 
@@ -192,7 +191,7 @@ func `keeps a visible caret visible`() throws {
     let cellFrameBefore = try #require(hexView.hexadecimalColumnView.cellFrame(ofByteAt: provider.selection.head))
     #expect(hexView.visibleRect.intersects(hexView.convert(cellFrameBefore, from: hexView.hexadecimalColumnView)))
 
-    hexView.groupWidth = .sixteen
+    hexView.groupWidth = .fixed(bytes: 16)
     #expect(hexView.bytesPerRow == 16)
 
     let cellFrameAfter = try #require(hexView.hexadecimalColumnView.cellFrame(ofByteAt: provider.selection.head))
@@ -207,7 +206,7 @@ func `keeps the encoding when the rows change shape`() {
     let scrollView = makeScrollView(documentView: hexView)
     hexView.characterEncoding = .utf8
 
-    hexView.groupWidth = .two
+    hexView.groupWidth = .fixed(bytes: 2)
 
     #expect(hexView.characterEncoding == .utf8)
     _ = scrollView
@@ -223,7 +222,7 @@ func `changes only the hexadecimal column when rows keep their length`() throws 
     let offsetManager = hexView.offsetColumnView.contentManager
     let characterManager = hexView.characterColumnView.contentManager
 
-    hexView.groupWidth = .sixteen
+    hexView.groupWidth = .fixed(bytes: 16)
 
     try #require(hexView.bytesPerRow == bytesPerRow)
     #expect(hexView.hexadecimalColumnView.charactersPerLine != hexadecimalCharacters)

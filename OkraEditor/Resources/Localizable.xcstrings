@@ -125,6 +125,16 @@
         }
       }
     },
+    "Byte grouping:" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "バイトグループ:"
+          }
+        }
+      }
+    },
     "Byte groups" : {
       "localizations" : {
         "ja" : {
@@ -291,16 +301,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "行をウインドウの幅に合わせる"
-          }
-        }
-      }
-    },
-    "Fit to window" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ウインドウ幅"
           }
         }
       }

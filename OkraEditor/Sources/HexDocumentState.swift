@@ -42,6 +42,10 @@ final class HexDocumentState {
 
     var addressRadix: AddressRadix = .hexadecimal
 
+    var groupsBytesAtFixedWidth: Bool?
+
+    var byteGroupWidth: Int?
+
     var wrapsLineAtFixedWidth: Bool?
 
     var lineWrapWidth: Int?

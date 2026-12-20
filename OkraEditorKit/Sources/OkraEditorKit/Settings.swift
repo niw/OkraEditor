@@ -68,7 +68,7 @@ private final class SettingsWindow: NSWindow {
     }
 
     override func close() {
-        makeFirstResponder(nil)  // commit unfinished input
+        makeFirstResponder(nil) // commit unfinished input
         super.close()
     }
 }

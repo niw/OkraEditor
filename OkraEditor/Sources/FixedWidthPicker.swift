@@ -37,17 +37,13 @@ struct FixedWidthPicker: View {
         HStack(alignment: .firstTextBaseline) {
             Toggle("Fixed at", isOn: $isFixed)
 
-            Group {
-                TextField("Bytes:", value: clampedWidth, format: .number)
-                    .monospacedDigit()
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 48)
-                    .accessibilityLabel("Bytes:")
-                Stepper("Bytes:", value: $width, in: range)
-                    .accessibilityValue(width.formatted(.byteCount(style: .binary)))
-            }
-            .labelsHidden()
-            .disabled(!isFixed)
+            TextField("Bytes:", value: clampedWidth, format: .number)
+                .monospacedDigit()
+                .multilineTextAlignment(.trailing)
+                .frame(width: 48)
+                .accessibilityLabel("Bytes:")
+                .labelsHidden()
+                .disabled(!isFixed)
 
             Text("bytes")
                 .accessibilityHidden(true)

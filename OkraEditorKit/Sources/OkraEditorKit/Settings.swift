@@ -66,6 +66,11 @@ private final class SettingsWindow: NSWindow {
             super.validateMenuItem(menuItem)
         }
     }
+
+    override func close() {
+        makeFirstResponder(nil)  // commit unfinished input
+        super.close()
+    }
 }
 
 public final class SettingsWindowController<Item: SettingsItem>: NSWindowController {

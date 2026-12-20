@@ -15,6 +15,11 @@ struct FixedWidthPicker: View {
     var width: Int
     var range: ClosedRange<Int>
 
+    @State
+    private var draft: Int?
+    @FocusState
+    private var isFocused: Bool
+
     init(
         isFixed: Binding<Bool>,
         width: Binding<Int>,
@@ -25,17 +30,19 @@ struct FixedWidthPicker: View {
         self.range = range
     }
 
-    private var clampedWidth: Binding<Int> {
-        Binding(get: { width },
-                set: { width = min(max($0, range.lowerBound), range.upperBound) })
-    }
-
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Toggle("Fixed at", isOn: $isFixed)
                 .accessibilityLabel("Fixed")
 
-            TextField("Bytes:", value: clampedWidth, format: .number)
+            TextField("Bytes:", value: Binding(get: { draft ?? width }, set: { draft = $0 }), format: .number)
+                .focused($isFocused)
+                .onSubmit(commit)
+                .onChange(of: isFocused) {
+                    if !isFocused {
+                        commit()
+                    }
+                }
                 .monospacedDigit()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 48)
@@ -46,6 +53,13 @@ struct FixedWidthPicker: View {
                 .accessibilityHidden(true)
         }
         .fixedSize()
+    }
+
+    private func commit() {
+        if let draft {
+            width = min(max(draft, range.lowerBound), range.upperBound)
+            self.draft = nil
+        }
     }
 }
 

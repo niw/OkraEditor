@@ -66,7 +66,7 @@ func `restores the line wrapping from user defaults`(width: Int, wrapsLineAtFixe
 
 @Test(arguments: [nil, 0, -16, 257] as [Int?])
 @MainActor
-func `uses the first preset when the stored line wrap width is missing or invalid`(savedValue: Int?) throws {
+func `uses sixteen bytes when the stored line wrap width is missing or invalid`(savedValue: Int?) throws {
     let suite = "at.niw.OkraEditorTests.\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer {

@@ -100,7 +100,7 @@ final class AppSettings {
         byteGroupWidth = ByteGroupWidth.customRange.contains(savedByteGroupWidth) ? savedByteGroupWidth : 4
         wrapsLineAtFixedWidth = userDefaults?.bool(forKey: UserDefaultsKey.wrapsLineAtFixedWidth.rawValue) ?? false
         let savedLineWrapWidth = userDefaults?.integer(forKey: UserDefaultsKey.lineWrapWidth.rawValue) ?? 0
-        lineWrapWidth = LineWrapStyle.customRange.contains(savedLineWrapWidth) ? savedLineWrapWidth : LineWrapStyle.bytes[0]
+        lineWrapWidth = LineWrapStyle.customRange.contains(savedLineWrapWidth) ? savedLineWrapWidth : 16
 
         if let data = userDefaults?.data(forKey: UserDefaultsKey.changedByteBackgroundColor.rawValue),
            !data.isEmpty,

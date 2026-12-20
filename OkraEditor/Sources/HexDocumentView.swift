@@ -143,7 +143,7 @@ struct HexDocumentView: View {
                 .scenePadding()
         }
         .sheet(isPresented: $state.isCustomLineWrapWidthPresented) {
-            CustomWidthView(width: lineWrapWidth, default: LineWrapStyle.bytes[0], in: LineWrapStyle.customRange)
+            CustomWidthView(width: lineWrapWidth, default: 16, in: LineWrapStyle.customRange)
                 .fixedSize()
                 .scenePadding()
         }

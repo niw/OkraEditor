@@ -9,7 +9,7 @@ public enum LineWrapStyle: Hashable, Sendable {
     case fixed(bytes: Int)
     case fit
 
-    public static let bytes = [16, 32, 64]
+    public static let bytes = [8, 16, 32]
 
     public static let customRange = 1 ... 256
 }

@@ -142,6 +142,8 @@ enum AppSettingsItem: String, SettingsItem {
 struct GeneralAppSettingsView: View {
     @Environment(AppSettings.self)
     private var settings
+    @Namespace
+    private var accessibility
 
     var body: some View {
         @Bindable
@@ -182,24 +184,26 @@ struct GeneralAppSettingsView: View {
 
             GridRow {
                 Text("Byte grouping:")
+                    .accessibilityLabeledPair(role: .label, id: "byteGroup", in: accessibility)
 
                 FixedWidthPicker(
-                    "Byte grouping:",
                     isFixed: $settings.groupsBytesAtFixedWidth,
                     width: $settings.byteGroupWidth,
                     in: ByteGroupWidth.customRange
                 )
+                .accessibilityLabeledPair(role: .content, id: "byteGroup", in: accessibility)
             }
 
             GridRow {
                 Text("Line wrapping:")
+                    .accessibilityLabeledPair(role: .label, id: "lineWrap", in: accessibility)
 
                 FixedWidthPicker(
-                    "Line wrapping:",
                     isFixed: $settings.wrapsLineAtFixedWidth,
                     width: $settings.lineWrapWidth,
                     in: LineWrapStyle.customRange
                 )
+                .accessibilityLabeledPair(role: .content, id: "lineWrap", in: accessibility)
             }
         }
         .padding(.bottom)

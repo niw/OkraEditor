@@ -335,6 +335,16 @@
         }
       }
     },
+    "Fixed width in bytes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "固定幅（バイト数）"
+          }
+        }
+      }
+    },
     "Forward" : {
       "localizations" : {
         "ja" : {

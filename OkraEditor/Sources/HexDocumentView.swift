@@ -24,20 +24,9 @@ struct HexDocumentView: View {
     private var columnVisibility: NavigationSplitViewVisibility = .detailOnly
     @State
     private var isInspectorPresented: Bool = true
-    @State
-    private var isCustomGroupWidthPresented = false
-    @State
-    private var isCustomLineWrapPresented = false
 
-    private var groupsBytesAtFixedWidth: Binding<Bool> {
-        Binding(
-            get: {
-                state.groupsBytesAtFixedWidth ?? settings.groupsBytesAtFixedWidth
-            },
-            set: {
-                state.groupsBytesAtFixedWidth = $0
-            }
-        )
+    private var groupsBytesAtFixedWidth: Bool {
+        state.groupsBytesAtFixedWidth ?? settings.groupsBytesAtFixedWidth
     }
 
     private var byteGroupWidth: Binding<Int> {
@@ -123,12 +112,13 @@ struct HexDocumentView: View {
                     }
 
                     ToolbarItem(id: "groupWidth", placement: .primaryAction) {
-                        ByteGroupWidthMenu(groupsBytesAtFixedWidth: groupsBytesAtFixedWidth, width: byteGroupWidth, isCustomPresented: $isCustomGroupWidthPresented)
+                        ByteGroupWidthMenu(groupsBytesAtFixedWidth: groupsBytesAtFixedWidth, width: byteGroupWidth.wrappedValue)
                     }
 
                     ToolbarItem(id: "lineWrapping", placement: .primaryAction) {
-                        LineWrapStyleMenu(wrapsLineAtFixedWidth: wrapsLineAtFixedWidth, width: lineWrapWidth, isCustomPresented: $isCustomLineWrapPresented)
+                        LineWrapStyleMenu(wrapsLineAtFixedWidth: wrapsLineAtFixedWidth, width: lineWrapWidth.wrappedValue)
                     }
+                    .defaultCustomization(.hidden)
                 }
         }
         .inspector(isPresented: $isInspectorPresented) {
@@ -147,12 +137,12 @@ struct HexDocumentView: View {
                     .customizationBehavior(.disabled)
                 }
         }
-        .sheet(isPresented: $isCustomGroupWidthPresented) {
+        .sheet(isPresented: $state.isCustomByteGroupWidthPresented) {
             CustomWidthView(width: byteGroupWidth, default: 4, in: ByteGroupWidth.customRange)
                 .fixedSize()
                 .scenePadding()
         }
-        .sheet(isPresented: $isCustomLineWrapPresented) {
+        .sheet(isPresented: $state.isCustomLineWrapWidthPresented) {
             CustomWidthView(width: lineWrapWidth, default: LineWrapStyle.bytes[0], in: LineWrapStyle.customRange)
                 .fixedSize()
                 .scenePadding()
@@ -168,12 +158,8 @@ struct HexDocumentView: View {
 }
 
 private struct ByteGroupWidthMenu: View {
-    @Binding
     var groupsBytesAtFixedWidth: Bool
-    @Binding
     var width: Int
-    @Binding
-    var isCustomPresented: Bool
 
     private var valueLabel: String {
         groupsBytesAtFixedWidth ? width.formatted(.byteCount(style: .binary)) : String(localized: "Fit")
@@ -181,20 +167,7 @@ private struct ByteGroupWidthMenu: View {
 
     var body: some View {
         Menu {
-            Toggle("Fit",
-                   isOn: Binding(get: { !groupsBytesAtFixedWidth },
-                                 set: { _ in groupsBytesAtFixedWidth = false }))
-
-            Section("Fixed") {
-                ForEach(Set(ByteGroupWidth.bytes).union([width]).sorted(), id: \.self) { width in
-                    Toggle(width.formatted(.byteCount(style: .binary)),
-                           isOn: Binding(get: { groupsBytesAtFixedWidth && self.width == width },
-                                         set: { _ in self.width = width }))
-                }
-                Button("Custom…") {
-                    isCustomPresented = true
-                }
-            }
+            ByteGroupWidthMenuItems()
         } label: {
             Label {
                 Text("Bytes per Group")
@@ -212,27 +185,11 @@ private struct ByteGroupWidthMenu: View {
 private struct LineWrapStyleMenu: View {
     @Binding
     var wrapsLineAtFixedWidth: Bool
-    @Binding
     var width: Int
-    @Binding
-    var isCustomPresented: Bool
 
     var body: some View {
         Menu {
-            Toggle("Fit to Window",
-                   isOn: Binding(get: { !wrapsLineAtFixedWidth },
-                                 set: { _ in wrapsLineAtFixedWidth = false }))
-
-            Section("Fixed") {
-                ForEach(Set(LineWrapStyle.bytes).union([width]).sorted(), id: \.self) { width in
-                    Toggle(width.formatted(.byteCount(style: .binary)),
-                           isOn: Binding(get: { wrapsLineAtFixedWidth && self.width == width },
-                                         set: { _ in self.width = width }))
-                }
-                Button("Custom…") {
-                    isCustomPresented = true
-                }
-            }
+            LineWrapStyleMenuItems()
         } label: {
             Label {
                 Text("Line Wrapping")

@@ -307,6 +307,24 @@
         }
       }
     },
+    "bGw-5M-tQ2.title" : {
+      "comment" : "Class = \"NSMenuItem\"; title = \"Bytes per Group\"; ObjectID = \"bGw-5M-tQ2\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bytes per Group"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "グループあたりのバイト数"
+          }
+        }
+      }
+    },
     "bib-Uj-vzu.title" : {
       "comment" : "Class = \"NSMenu\"; title = \"File\"; ObjectID = \"bib-Uj-vzu\";",
       "extractionState" : "extracted_with_value",
@@ -792,6 +810,24 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "すべてを手前に移動"
+          }
+        }
+      }
+    },
+    "lWs-8N-rK4.title" : {
+      "comment" : "Class = \"NSMenuItem\"; title = \"Line Wrapping\"; ObjectID = \"lWs-8N-rK4\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line Wrapping"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "行の折り返し"
           }
         }
       }

@@ -46,9 +46,13 @@ final class HexDocumentState {
 
     var byteGroupWidth: Int?
 
+    var isCustomByteGroupWidthPresented = false
+
     var wrapsLineAtFixedWidth: Bool?
 
     var lineWrapWidth: Int?
+
+    var isCustomLineWrapWidthPresented = false
 
     // Places in the document worth coming back to, kept in address order.
     //

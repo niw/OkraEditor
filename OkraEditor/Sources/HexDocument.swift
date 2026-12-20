@@ -31,6 +31,12 @@ final class HexDocument: NSDocument {
         addWindowController(HexDocumentWindowController(state: state))
     }
 
+    override func close() {
+        super.close()
+        // The main menu holds the state it was last updated for, and the bytes with it.
+        (NSApplication.shared.delegate as? AppDelegate)?.updateDocumentMenuItems(for: nil)
+    }
+
     // NOTE: `FileWrapper` memory maps regular files on internal drives, so this doesn't read the
     // file into memory. Don't swap this for `Data(contentsOf:options:.mappedIfSafe)`, whose
     // mapping is read only and raises SIGBUS on the first write.

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import OkraEditorCore
 import SwiftUI
 
 struct FixedWidthPicker: View {
@@ -35,7 +36,7 @@ struct FixedWidthPicker: View {
             Toggle("Fixed at", isOn: $isFixed)
                 .accessibilityLabel("Fixed")
 
-            TextField("Bytes:", value: Binding(get: { draft ?? width }, set: { draft = $0 }), format: .number)
+            TextField("Bytes:", value: Binding<Int?>(get: { draft ?? width }, set: { draft = $0 }), format: .integerLiteral)
                 .focused($isFocused)
                 .onSubmit(commit)
                 .onChange(of: isFocused) {

@@ -228,15 +228,10 @@ private struct CustomWidthView: View {
     }
 
     private var bytes: Int? {
-        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !input.isEmpty else {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return defaultWidth
         }
-        // The number parser can accept a prefix of the input.
-        guard input.unicodeScalars.allSatisfy({ $0.properties.numericType == .decimal }) else {
-            return nil
-        }
-        return try? Int(input, format: .number, lenient: false)
+        return try? IntegerLiteralFormatStyle().parse(text)
     }
 
     private var newWidth: Int? {
@@ -248,7 +243,7 @@ private struct CustomWidthView: View {
             Form {
                 LabeledContent("Bytes:") {
                     HStack {
-                        TextField("Bytes:", text: $text, prompt: Text(defaultWidth, format: .number))
+                        TextField("Bytes:", text: $text, prompt: Text(defaultWidth, format: .integerLiteral))
                             .monospacedDigit()
                             .multilineTextAlignment(.trailing)
                             .frame(width: 72)

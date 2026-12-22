@@ -449,8 +449,8 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         updateFrameSize()
         scroll(toByteOffset: topByteOffset)
 
-        if isCaretVisible, let caretFrame {
-            scrollToVisible(caretFrame)
+        if isCaretVisible {
+            scrollCaretToVisible()
         }
     }
 
@@ -552,8 +552,20 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
             scroll(toByteOffset: selection.head)
         }
         if visibleRect.width > 0 {
-            scrollToVisible(caretFrame)
+            scrollCaretToVisible()
         }
+    }
+
+    // A clip view rounds where it scrolls to, which would cut off the edge of a cell that ends
+    // between two points.
+    private func scrollCaretToVisible() {
+        guard var frame = caretFrame else {
+            return
+        }
+        let maxX = frame.maxX.rounded(.up)
+        frame.origin.x = frame.minX.rounded(.down)
+        frame.size.width = maxX - frame.minX
+        scrollToVisible(frame)
     }
 
     // MARK: Mouse

@@ -734,9 +734,13 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         guard let bytes = pasteboardBytes() else {
             return
         }
+        paste(bytes: bytes)
+    }
+
+    func paste(bytes: Data) {
         pendingNibble = nil
-        let range = isInsertMode ? selection.head ..< selection.head : selectedByteRange
-        replaceBytes(in: range, with: bytes)
+        let range = replacementRange()
+        write(bytes, over: range)
         moveHead(to: range.lowerBound + bytes.count - (isInsertMode ? 0 : 1), extending: false)
     }
 
@@ -836,6 +840,20 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         editor?.replaceBytes(in: range, with: bytes, undoManager: undoManager)
     }
 
+    // NOTE: Overwriting keeps every byte after the range where it is. What the new bytes do not
+    // cover is filled with zeros, and new bytes that do not fit go over the ones that follow. It
+    // is one replacement, so it is one step to undo.
+    private func write(_ bytes: Data, over range: Range<Int>) {
+        guard !isInsertMode else {
+            replaceBytes(in: range, with: bytes)
+            return
+        }
+        let end = max(range.upperBound, range.lowerBound + bytes.count)
+        var filledBytes = Data(count: end - range.lowerBound)
+        filledBytes.replaceSubrange(0 ..< bytes.count, with: bytes)
+        replaceBytes(in: range.lowerBound ..< min(end, provider.byteCount), with: filledBytes)
+    }
+
     // A keystroke's worth of typing. Returns false for anything that is not to be written,
     // which leaves it to the standard key bindings.
     //
@@ -890,16 +908,20 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         }
         pendingNibble = nil
         let range = characterReplacementRange()
-        replaceBytes(in: range, with: bytes)
+        if selection.isSingleByte {
+            replaceBytes(in: range, with: bytes)
+        } else {
+            write(bytes, over: range)
+        }
         moveHead(to: range.lowerBound + bytes.count, extending: false)
         return true
     }
 
-    // What a freshly typed byte lands on: nothing when inserting, otherwise the byte under the
-    // caret or the whole selection.
+    // What a freshly typed byte lands on: the whole selection when it is wider than the caret,
+    // otherwise nothing when inserting and the byte under the caret when not.
     private func replacementRange() -> Range<Int> {
         let head = selection.head
-        if isInsertMode {
+        if isInsertMode, selection.isSingleByte {
             return head ..< head
         }
         return selectedByteRange
@@ -908,11 +930,10 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     // The same, except that a typed character replaces the whole character the caret sits in
     // rather than the one byte under it.
     private func characterReplacementRange() -> Range<Int> {
-        let head = selection.head
-        if isInsertMode {
-            return head ..< head
+        if !isInsertMode, selection.isSingleByte {
+            return characterByteRange(containing: selection.head)
         }
-        return selection.isSingleByte ? characterByteRange(containing: head) : selectedByteRange
+        return replacementRange()
     }
 
     // The bytes of the character the caret sits in, wherever within it the caret is.
@@ -934,7 +955,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
     }
 
     private func write(byte: UInt8, in range: Range<Int>, advancing: Bool) {
-        replaceBytes(in: range, with: Data([byte]))
+        write(Data([byte]), over: range)
         moveHead(to: range.lowerBound + (advancing ? 1 : 0), extending: false)
     }
 
@@ -946,7 +967,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         guard !range.isEmpty else {
             return
         }
-        replaceBytes(in: range, with: Data())
+        write(Data(), over: range)
         moveHead(to: range.lowerBound, extending: false)
     }
 
@@ -958,7 +979,7 @@ public final class HexView: NSView, NSUserInterfaceValidations, @preconcurrency 
         guard !range.isEmpty else {
             return
         }
-        replaceBytes(in: range, with: Data())
+        write(Data(), over: range)
         moveHead(to: range.lowerBound, extending: false)
     }
 
@@ -1196,9 +1217,9 @@ extension HexView {
         return NSRange(location: byteRange.lowerBound, length: byteRange.count)
     }
 
-    // The composition sits at the caret and takes no bytes of the document yet.
+    // The composition sits where its bytes will go and takes no bytes of the document yet.
     public func markedRange() -> NSRange {
-        markedText == nil ? NSRange(location: NSNotFound, length: 0) : NSRange(location: selection.head, length: 0)
+        markedText == nil ? NSRange(location: NSNotFound, length: 0) : NSRange(location: selection.byteRange.lowerBound, length: 0)
     }
 
     public func attributedSubstring(forProposedRange range: NSRange, actualRange: NSRangePointer?) -> NSAttributedString? {
@@ -1212,7 +1233,7 @@ extension HexView {
     // Where the list of candidates is put. Without this it appears in a corner of the screen
     // rather than beside what is being typed.
     public func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
-        guard let cell = characterColumnView.cellFrame(ofByteAt: selection.head) else {
+        guard let cell = characterColumnView.cellFrame(ofByteAt: selection.byteRange.lowerBound) else {
             return .zero
         }
         let frame = convert(cell, from: characterColumnView)

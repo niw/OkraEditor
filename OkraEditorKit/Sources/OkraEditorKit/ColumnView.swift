@@ -465,13 +465,14 @@ public final class ColumnView: NSView {
     private static let insertCaretWidth: CGFloat = 2
 
     // The caret shows in both byte columns, filled in the one taking input and outlined in the
-    // other, so the two columns show the same place.
+    // other, so the two columns show the same place. A wider selection shows where input goes
+    // by itself, so it has no caret.
     //
     // NOTE: Inserting puts bytes before the one the caret is on rather than over it, so the
     // caret is a bar between two bytes there, and the frame around a byte is kept for the mode
     // that replaces it.
     private func drawCaret(from firstRow: Int, to lastRow: Int) {
-        guard !isCaretHidden, let frame = cellFrame(ofByteAt: selection.head) else {
+        guard !isCaretHidden, selection.isSingleByte, let frame = cellFrame(ofByteAt: selection.head) else {
             return
         }
         let rowIndex = selection.head / layout.bytesPerRow
@@ -504,10 +505,11 @@ public final class ColumnView: NSView {
     // cell is cleared before the typed digit goes in. The second half is left blank rather than
     // showing the old digit, which is about to be replaced along with the first.
     private func drawPendingNibble(from firstRow: Int, to lastRow: Int) {
-        guard let pendingNibble, isActiveColumn, let frame = cellFrame(ofByteAt: selection.head) else {
+        let byteOffset = selection.byteRange.lowerBound
+        guard let pendingNibble, isActiveColumn, let frame = cellFrame(ofByteAt: byteOffset) else {
             return
         }
-        let rowIndex = selection.head / layout.bytesPerRow
+        let rowIndex = byteOffset / layout.bytesPerRow
         guard rowIndex >= firstRow, rowIndex <= lastRow else {
             return
         }
@@ -531,12 +533,13 @@ public final class ColumnView: NSView {
     // is, so it is drawn from the caret rightwards over as many cells as it needs, underlined
     // the way a composition is shown anywhere else, rather than a cell at a time.
     private func drawMarkedText(from firstRow: Int, to lastRow: Int) {
+        let byteOffset = selection.byteRange.lowerBound
         guard let markedText, !markedText.isEmpty, isActiveColumn,
-              let cell = cellFrame(ofByteAt: selection.head)
+              let cell = cellFrame(ofByteAt: byteOffset)
         else {
             return
         }
-        let rowIndex = selection.head / layout.bytesPerRow
+        let rowIndex = byteOffset / layout.bytesPerRow
         guard rowIndex >= firstRow, rowIndex <= lastRow else {
             return
         }
